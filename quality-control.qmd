@@ -17,7 +17,7 @@
 ## 🎯 Objectives
 
 -   Explain how a FASTQ file encodes per-base quality scores.
--   Interpret a FastQC plot summarizing per-base quality across all reads.
+-   Interpret a FastQC plot summarising per-base quality across all reads.
 -   Use for loops to automate operations on multiple files.
 :::
 
@@ -41,7 +41,7 @@ An example of the workflow we will be using for our variant calling analysis is 
 
 5.  Variant calling
 
-These workflows in bioinformatics adopt a plug-and-play approach in that the output of one tool can be easily used as input to another tool without any extensive configuration. Having standards for data formats is what makes this feasible. Standards ensure that data is stored in a way that is generally accepted and agreed upon within the community. The tools that are used to analyze data at different stages of the workflow are therefore built under the assumption that the data will be provided in a specific format.
+These workflows in bioinformatics adopt a plug-and-play approach in that the output of one tool can be easily used as input to another tool without any extensive configuration. Having standards for data formats is what makes this feasible. Standards ensure that data is stored in a way that is generally accepted and agreed upon within the community. The tools that are used to analyse data at different stages of the workflow are therefore built under the assumption that the data will be provided in a specific format.
 
 ## Get the data
 
@@ -158,7 +158,7 @@ This read has more consistent quality at its end than the first read that we loo
 At this point, let's load the relevant tools that are already installed on the server:
 
 ``` bash
-$ source package /nbi/software/production/bin/fastqc-0.11.8
+$ source package fastqc-0.11.8
 loaded /nbi/software/production/bin/fastqc-0.11.8
 ```
 
@@ -182,7 +182,7 @@ If this happens check with your instructor before trying to install it.
 
 ### Assessing read quality with FastQC
 
-In real life, you will not be assessing the quality of your reads by visually inspecting your FASTQ files. Rather, you will be using a software program to assess read quality and filter out poor quality reads. We will first use a program called [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) @andrews2010fastqcto visualize the quality of our reads. Later in our workflow, we will use another program to filter out poor quality reads.
+In real life, you will not be assessing the quality of your reads by visually inspecting your FASTQ files. Rather, you will be using a software program to assess read quality and filter out poor quality reads. We will first use a program called [FastQC](http://www.bioinformatics.babraham.ac.uk/projects/fastqc/) @andrews2010fastqcto visualise the quality of our reads. Later in our workflow, we will use another program to filter out poor quality reads.
 
 FastQC has a number of features which can give you a quick impression of any problems your data may have, so you can take these issues into consideration before moving forward with your analyses. Rather than looking at quality scores for each individual read, FastQC looks at quality collectively across all reads within a sample. The image below shows one FastQC-generated plot that indicates a very high quality sample:
 
@@ -236,7 +236,7 @@ $ fastqc *.fastq*
 
 You will see an automatically updating output message telling you the progress of the analysis. It will start like this:
 
-```         
+```bash
 Started analysis of SRR2584863_1.fastq
 Approx 5% complete for SRR2584863_1.fastq
 Approx 10% complete for SRR2584863_1.fastq
@@ -251,7 +251,7 @@ Approx 45% complete for SRR2584863_1.fastq
 
 In total, it should take about five minutes for FastQC to run on all six of our FASTQ files. When the analysis completes, your prompt will return. So your screen will look something like this:
 
-```         
+```bash
 Approx 80% complete for SRR2589044_2.fastq.gz
 Approx 85% complete for SRR2589044_2.fastq.gz
 Approx 90% complete for SRR2589044_2.fastq.gz
@@ -318,7 +318,7 @@ Depending on your system, you should be able to select and open them all at once
 ::: {.callout-caution icon="false"}
 ## Exercise
 
-Discuss your results with a neighbor. Which sample(s) looks the best in terms of per base sequence quality? Which sample(s) look the worst?
+Discuss your results with a neighbour. Which sample(s) looks the best in terms of per base sequence quality? Which sample(s) look the worst?
 :::
 
 ::: {.callout-caution collapse="true" icon="false"}
@@ -387,7 +387,7 @@ Do not copy-paste the four lines at once. You must type the `for` loop line by l
 ``` bash
 $ for filename in *.zip
 > do
-> unzip $filename
+> unzip ${filename}
 > done
 ```
 
@@ -395,7 +395,7 @@ In this example, the input is six filenames (one filename for each of our `.zip`
 
 When we run our `for` loop, you will see output that starts like this:
 
-```         
+```bash
 Archive:  SRR2589044_2_fastqc.zip
    creating: SRR2589044_2_fastqc/
    creating: SRR2589044_2_fastqc/Icons/
@@ -427,7 +427,7 @@ are a lot of files here. The one we are going to focus on is the `summary.txt` f
 
 If you list the files in our directory now you will see:
 
-```         
+```bash
 SRR2584863_1_fastqc       SRR2584866_1_fastqc       SRR2589044_1_fastqc
 SRR2584863_1_fastqc.html  SRR2584866_1_fastqc.html  SRR2589044_1_fastqc.html
 SRR2584863_1_fastqc.zip   SRR2584866_1_fastqc.zip   SRR2589044_1_fastqc.zip

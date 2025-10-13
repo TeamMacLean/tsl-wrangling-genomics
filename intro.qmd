@@ -28,7 +28,7 @@ We are going to use a long-term sequencing data set from a population of *Escher
 
 ### What is *E. coli*?
 
-*E. coli* are rod-shaped bacteria that can survive under a wide variety of conditions including variable temperatures, nutrient availability, and oxygen levels. Most strains are harmless, but some are associated with food-poisoning.
+*E. coli* are Gram-negative, rod-shaped bacteria that can survive under a wide variety of conditions including variable temperatures, nutrient availability, and oxygen levels. Most strains are harmless, but some are associated with food-poisoning.
 
 ### Why is *E. coli* important?
 
