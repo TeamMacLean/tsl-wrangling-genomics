@@ -1,6 +1,6 @@
 # Conversion spec: moving wrangling genomics off the HPC
 
-Status: setup script, notebook, CI check and walkthrough built and passing in CI (2026-12-04); the full Colab trial passed and the lesson text is edited; next is the maintainer's read-through, then switch-over. Shell genomics, the course taught just before this one, was converted and
+Status: setup script, notebook, CI check and walkthrough built and passing in CI (2026-12-04); switch-over under way on 2026-12-04: `main` holds the converted course and `gh-pages` is built; waiting for the maintainer to change the Pages source. Shell genomics, the course taught just before this one, was converted and
 went live on 2026-12-04; this spec carries over everything that conversion decided and learned.
 Written 2026-12-04 by the shell genomics session, for `TeamMacLean/tsl-wrangling-genomics`.
 
@@ -63,14 +63,32 @@ Done on 2026-12-04:
   missing a space before "to", so the FastQC citation did not appear and the render warned
   about it.
 
+**Switch-over is under way** (the maintainer said go on 2026-12-04). Steps are those of the
+sequence in section 5.
+
+Done and checked on 2026-12-04:
+
+1. `main` as delivered (`20db7a0`) is tagged `delivered-2026`; the tag is pushed.
+2. An empty `gh-pages` branch was pushed before anything else.
+3. The branch name became `main` in the notebook's setup and reset cells, `colab/README.md`
+   and the notebook link in `quality-control.qmd` (commit `fdfcbd7`).
+4. The render check and the setup check both passed on that commit.
+5. `main` was fast-forwarded to `fdfcbd7` and pushed. The publish workflow succeeded first
+   time and `gh-pages` holds the converted book. Checked: its `quality-control.html` links to
+   the notebook on `main` and has no `source package`; `setup.sh`, the lock file and the
+   notebook are reachable at their `main` addresses; the live site still serves the
+   delivered book from `main:/docs`.
+
 **Next, in order:**
 
-1. The maintainer reads the converted chapters and says what to change. To read them:
-   `quarto render --output-dir _book`, then open `_book/index.html`.
-2. Section 10, step 9: switch-over, in the sequence in section 5, **when the maintainer
-   decides** (question 17). At step 3 of that sequence the branch name changes to `main` in
-   four places: the notebook's setup and reset cells, `colab/README.md`, and the notebook
-   link in `quality-control.qmd`. `setup.sh`'s default is already `main`.
+6. **The maintainer** changes Settings → Pages to branch `gh-pages`, folder `/ (root)`.
+7. Check the live site. Then, in one commit pushed to `main`: delete `docs/` from git, remove
+   `output-dir: docs` from `_quarto.yml`, and rewrite `CLAUDE.md` to describe the repo as it
+   then is. `gh-pages` currently also holds a stale `Wrangling-genomics.pdf`, copied from
+   the old `docs/`; check it is gone after that push republishes.
+8. **The maintainer** runs the notebook once from the link on the live site.
+9. Delete the `colab-conversion` branch, locally and on GitHub. From step 5 onwards every
+   push to `main` republishes the live site.
 
 Lesson text edited on 2026-12-04 (section 10, step 8; decision 36):
 
