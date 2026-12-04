@@ -87,11 +87,17 @@ Done and checked on 2026-12-04:
    `quarto render` writes to `_book/`; `CLAUDE.md` rewritten to describe the repo as it now
    is.
 
-**The conversion is complete apart from two closing steps:**
+After that push the publish workflow succeeded again. Checked: all five chapter pages are
+live, and the stale `Wrangling-genomics.pdf` that the first publish had copied from the old
+`docs/` is gone from `gh-pages` and from the live site.
 
-8. **The maintainer** runs the notebook once from the link on the live site.
-9. Delete the `colab-conversion` branch, locally and on GitHub, once `main` holds everything
-   on it.
+9. The `colab-conversion` branch was deleted, locally and on GitHub, after checking that
+   `main` held everything on it.
+
+**One closing step remains:**
+
+8. **The maintainer** runs the notebook once from the link on the live site. Record the
+   result here; then nothing remains.
 
 From now on every push to `main` republishes the live site.
 
