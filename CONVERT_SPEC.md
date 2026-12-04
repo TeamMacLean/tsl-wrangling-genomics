@@ -94,16 +94,15 @@ Lesson text edited on 2026-12-04 (section 10, step 8; decision 36):
   The Trimmomatic and `samtools flagstat` output already in the lesson matched it exactly.
 - The book renders locally with no warnings.
 
-Left as they were, for the maintainer to judge:
+Left as they are, by the maintainer's decision on 2026-12-04:
 
-- The book says setup takes "a few minutes"; the notebook, and so the screenshots, say
-  "about two minutes". Setup took 119 seconds in the first trial and 267 in the
-  `ready.png` screenshot.
-- The Trimmomatic loop is still quoted at "about 12 minutes". Estimated to be right, not run.
-- The bonus exercise in `automation.qmd` runs the script on the full-size trimmed reads;
-  the script as downloaded reads `trimmed_fastq_small`, so students must edit it. Not tried.
-- The example VCF header in `variant-calling.qmd` is still the Carpentries' own (dated
-  2018), with only the version numbers changed.
+- Timings in the text are not chased. The book's "a few minutes" for setup, the notebook's
+  "about two minutes" and the Trimmomatic loop's "about 12 minutes" all stay: the
+  differences make no practical difference.
+- The bonus exercise in `automation.qmd` stays. Students can edit the script in `nano` to
+  point it at the full-size trimmed reads.
+- The example VCF header in `variant-calling.qmd` stays the Carpentries' own, with only the
+  version numbers changed.
 
 `colab-setup.yml` and the render check both pass. First passing setup run: 47339599956.
 
