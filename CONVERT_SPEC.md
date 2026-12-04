@@ -1,6 +1,6 @@
 # Conversion spec: moving wrangling genomics off the HPC
 
-Status: publishing workflows passing on the branch; trial setup script and notebook built, awaiting the maintainer's Colab trial (2026-12-04). Shell genomics, the course taught just before this one, was converted and
+Status: the Colab timing trial passed on 2026-12-04; next is settling questions 3–5, 18 and 19, then finishing the setup script, notebook and CI check. Shell genomics, the course taught just before this one, was converted and
 went live on 2026-12-04; this spec carries over everything that conversion decided and learned.
 Written 2026-12-04 by the shell genomics session, for `TeamMacLean/tsl-wrangling-genomics`.
 
@@ -65,40 +65,14 @@ Done on 2026-12-04:
 
 **Next, in order:**
 
-1. The maintainer runs the timing trial below and reports back. Record the results in
-   section 8, then settle questions 3, 4, 5, 18 and 19 (section 10, step 5).
-2. Then carry on down section 10 from step 6.
+1. Settle questions 3, 4, 5, 18 and 19 with the maintainer (section 10, step 5). The trial
+   they waited for is done; its results are in section 8. This session's recommendations
+   were put to the maintainer on 2026-12-04; see the notes under each question.
+2. Then section 10, step 6: finish the setup script and notebook, with the download cells,
+   the CI check (in an `ubuntu:24.04` container) and the lesson walkthrough.
 
-**The timing trial** (for the maintainer; needs the branch pushed):
-
-1. Open this link in a new browser tab:
-   <https://colab.research.google.com/github/TeamMacLean/tsl-wrangling-genomics/blob/colab-conversion/colab/wrangling_genomics.ipynb>
-2. Run the setup cell. Report everything it prints, from `[1/5]` to the end: the step times,
-   the six download times, the `Ready:` list and the total.
-3. Open the terminal and run these, reporting the output:
-   `head -2 /etc/os-release`, `nproc`, `free -g`, `df -h /home`, `which fastqc java python`
-4. `cd ~/dc_workshop/data/untrimmed_fastq`, then `time fastqc *.fastq*` (the lesson says about
-   five minutes on the HPC). Report the three `time` lines and any error.
-5. Copy and run the Trimmomatic command from the "Running Trimmomatic" section of the trimming
-   chapter with `time ` in front (about two minutes on the HPC). Report the last few lines and
-   the `time` lines.
-6. `unzip -l SRR2589044_1_fastqc.zip | head -5`: does `unzip` work?
-7. Variant calling on the small data, to check the old tools run:
-
-   ```
-   cd ~/dc_workshop && gunzip data/ref_genome/ecoli_rel606.fasta.gz
-   bwa index data/ref_genome/ecoli_rel606.fasta
-   time bwa mem data/ref_genome/ecoli_rel606.fasta data/trimmed_fastq_small/SRR2584866_1.trim.sub.fastq data/trimmed_fastq_small/SRR2584866_2.trim.sub.fastq > t.sam
-   samtools view -S -b t.sam | samtools sort -o t.bam - && samtools index t.bam
-   bcftools mpileup -O b -o t.bcf -f data/ref_genome/ecoli_rel606.fasta t.bam
-   bcftools call --ploidy 1 -m -v -o t.vcf t.bcf && vcfutils.pl varFilter t.vcf | grep -vc '^#'
-   ```
-
-   Report any error, the `bwa mem` time and the final number.
-8. `samtools tview t.bam data/ref_genome/ecoli_rel606.fasta`: does it draw properly? Do the
-   arrow keys, `g` and `q` work?
-9. `ls -lh t.bam t.bam.bai t.vcf data/ref_genome/ecoli_rel606.fasta`, for the size of the IGV
-   download.
+The maintainer's raw terminal output from the trial is in a file called `pastes` at the top
+of the working copy. It is not in git.
 
 Explore, agree, then build: when the maintainer chooses an approach, that settles a design
 question. It is not a request to implement.
@@ -457,14 +431,19 @@ For the maintainer. Numbers 13–15 and most of 16 were settled on 2026-12-04 in
 Numbers 1, 2 and 7–12 were settled during the shell genomics conversion and
 are now decisions; the numbering is kept so old references still work.
 
-3. **Loss of work across sessions** (decision 12). Accept it here too? If the course runs over
+3. (Recommended 2026-12-04, after the trial: accept the loss. A fresh start costs two minutes
+   of setup, and the variant calling and automation chapters run on the small reads that
+   setup provides, so they do not need the earlier chapters' output.)
+   **Loss of work across sessions** (decision 12). Accept it here too? If the course runs over
    more than one sitting, a student who is disconnected loses FastQC, trimming and alignment
    results. Options: accept; have setup offer a "catch-up" that fetches or regenerates
    intermediate results; or keep the work small enough to redo quickly (see question 5).
 4. **FastQC reports.** Proposed: the same download mechanism as IGV, a notebook cell that zips
    and downloads the HTML reports. Not yet confirmed. The lesson also unzips the reports in the
    terminal, which is unaffected.
-5. **Full-size or subsampled reads for quality control and trimming?** Depends on how long
+5. (Recommended 2026-12-04, after the trial: full-size. Setup fetches them in 20 seconds,
+   and FastQC and Trimmomatic take about as long as the lesson already says.)
+   **Full-size or subsampled reads for quality control and trimming?** Depends on how long
    fetching 1.27 GB, FastQC and Trimmomatic take on a free Colab machine. Needs a trial
    (section 8). If subsampled, the data needs a public home (Zenodo, for example) and the
    example output changes.
@@ -509,17 +488,9 @@ To be settled by trials on a free Colab machine, run by the maintainer. Move row
 
 | Assumption | Source | Why it matters |
 |---|---|---|
-| FastQC, Trimmomatic, bwa, samtools and bcftools install from bioconda with micromamba in a reasonable time | Untested | The whole setup; question 6 |
-| The tools are on `student`'s path after `su - student` | Untested; needs `/etc/profile.d/` or similar | Every chapter |
-| FastQC and Trimmomatic (both Java) run within the free tier's memory and at tolerable speed | Untested | Question 5 |
-| 1.27 GB of reads fetches from ENA in tolerable time from Colab, over `http://` | Untested from Colab. From the maintainer's Mac on 2026-12-04: about 2.5 MB a second (129 MB in 51 seconds); one request in a run of two was refused with "403 Forbidden" and worked when repeated, so `setup.sh` retries and a re-run keeps files that have arrived; `ftp://` timed out on three files of three | Question 5. ENA's reliability bears on it as much as its speed: thirty students starting at once is thirty times the requests |
-| `samtools tview` displays correctly in the Colab terminal | Untested | `variant-calling.qmd` |
-| `unzip` is present for `student` | Untested | `quality-control.qmd` |
-| Size of the four IGV files | Unmeasured; expected small, as they come from subsampled reads | Download step |
 | A notebook cell can zip files from `/home/student` and trigger a browser download (`google.colab.files.download`) | Recalled | IGV and FastQC downloads |
 | Free-tier limits: about 12 GB RAM, about 100 GB disk, 90-minute idle timeout, 12-hour maximum | Third-party pages; Google does not publish limits | Session planning; question 3 |
-| Colab's image is Ubuntu 22.04 | Recalled. But the maintainer's screenshot of 2026-12-04 shows `nano` 7.2, which is what Ubuntu 24.04 ships (22.04 ships 6.2), so it may be 24.04 | Which container the CI check should use. Ask the maintainer to run `cat /etc/os-release` |
-| The public data matches the HPC copy | Unchecked | Example output |
+| The public data matches the HPC copy | Matches for SRR2589044, by Trimmomatic's read counts (2026-12-04). The other two samples and the small reads are unchecked | Example output |
 
 ### Verified by the maintainer's Colab trial, 2026-12-04 (first part)
 
@@ -542,10 +513,26 @@ release.
   launchers put the course tools' own Java and Python first, so these are not the ones used.
 - `time fastqc *.fastq*` on the six full-size files: **2 minutes 56 seconds** (the lesson
   quotes about five minutes on the HPC).
-- Trimmomatic: the maintainer reports that the command "references files that don't exist
-  where requested". The exact message is not yet known. Checked since: the Trimmomatic
-  launcher script from the installed package does not change directory or rewrite file
-  names. Still to find out.
+- The first attempt at the Trimmomatic command failed because of the paste, not the tools:
+  the several-line command picked up stray characters. Typed again, it ran.
+- `time trimmomatic PE …` on SRR2589044, the smallest sample: **2 minutes 35 seconds** (the
+  lesson quotes about two minutes on the HPC). Its summary line is identical to the one in
+  `trimming.qmd`: 1107090 read pairs, 885220 both surviving (79.96%). So for this sample the
+  public data matches the HPC copy.
+- By size, the loop over all three samples should take about 12 to 13 minutes, the same as
+  the lesson quotes. Estimated, not run.
+- `unzip` works on a FastQC zip.
+- The old tools do real work on Ubuntu 24.04: `bwa index` 3 seconds, `bwa mem` on the small
+  SRR2584866 reads 16 seconds, then `samtools view`, `sort` and `index`, `bcftools mpileup`
+  and `call`, and `vcfutils.pl varFilter`, all without error.
+- The filtered VCF has **766** variants. `variant-calling.qmd` says 765, from bwa 0.7.5 on
+  the HPC. The example output needs the new number.
+- `samtools tview` draws and its keys work in the Colab terminal.
+- The IGV files: BAM 30 MB, index 13 KB, VCF 99 KB, reference 4.5 MB unzipped. About 35 MB
+  before zipping.
+
+Not covered by this trial: the download cells (not built yet), the Trimmomatic loop, the
+automation chapter's scripts, a re-run of setup on Colab, and a disconnect.
 
 ## 9. Out of scope
 
@@ -563,7 +550,7 @@ release.
    the maintainer says, and confirm the render check passes. Done 2026-12-04.
 4. Draft a minimal setup script and notebook that installs the tools and fetches the full-size
    data, so the maintainer can run the timing trial for questions 5 and 6. Record the results
-   in section 8. Built 2026-12-04; trial to do.
+   in section 8. Done 2026-12-04.
 5. Settle questions 3–6, 18 and 19 in the light of the trial.
 6. Finish the setup script, the notebook (including the IGV and FastQC download cells), the CI
    check and a lesson walkthrough test.
