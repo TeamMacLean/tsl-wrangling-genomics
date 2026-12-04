@@ -90,8 +90,7 @@ pushed by hand. There is no CI.
   first merge to `main`, and remove `output-dir: docs` from `_quarto.yml` when `docs/` is deleted.
 
 **HTML only, Quarto alone, no R** (decisions 25 and 26, 2026-12-04). No `.qmd` file has an
-executable code chunk. A local render succeeded with R hidden from Quarto; the CI render check is
-the real confirmation, because it runs on a machine with no R at all.
+executable code chunk, and the CI render check passes on a runner with no R (2026-12-04).
 
 Other facts:
 

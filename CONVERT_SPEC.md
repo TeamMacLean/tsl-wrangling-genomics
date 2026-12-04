@@ -1,6 +1,6 @@
 # Conversion spec: moving wrangling genomics off the HPC
 
-Status: publishing workflows built on the branch on 2026-12-04, not yet pushed; no Colab work yet. Shell genomics, the course taught just before this one, was converted and
+Status: publishing workflows built and passing on the branch (2026-12-04); no Colab work yet. Shell genomics, the course taught just before this one, was converted and
 went live on 2026-12-04; this spec carries over everything that conversion decided and learned.
 Written 2026-12-04 by the shell genomics session, for `TeamMacLean/tsl-wrangling-genomics`.
 
@@ -20,14 +20,13 @@ A session works only in its own repo. Read the shell genomics repo freely; do no
 Hand-over note, rewritten 2026-12-04 at the end of the first session's review.
 
 `main` is as delivered and GitHub Pages serves `docs/` from it. The branch `colab-conversion`
-exists locally and has **not been pushed**. Section 10 is done as far as step 3, apart from the
-push and the render check.
+is pushed to `origin`. Section 10 is done as far as step 3: the render check passed on GitHub
+on 2026-12-04 (run 47326535985), on a runner with no R, which confirms decision 26.
 
 Done on 2026-12-04:
 
 - The spec and `CLAUDE.md` were checked against the repo, and against `colab/`, the workflows
-  and `CLAUDE.md` in shell genomics. Shell genomics' own `CONVERT_SPEC.md` has **not** yet been
-  read in full; read it before designing the setup script.
+  and `CLAUDE.md` in shell genomics.
 - The maintainer took decisions 20–27 (section 2), which settle questions 13–16 apart from
   the six unused images, and confirmed that section 10 is the order of work.
 - Corrections from the review went into section 6; two new questions, 18 and 19, into
@@ -44,10 +43,12 @@ Done on 2026-12-04:
 
 **Next, in order:**
 
-1. Ask the maintainer for a push of `colab-conversion`, then confirm the render check passes
-   (`gh run list -R TeamMacLean/tsl-wrangling-genomics`). That also confirms decision 26.
-2. Then carry on down section 10 from step 4, the minimal setup script and notebook for the
-   timing trial. Read shell genomics' `CONVERT_SPEC.md` first. Section 10 is the authoritative order: the publishing
+1. Section 10, step 4: agree the design of the minimal setup script and notebook for the
+   timing trial with the maintainer, then build it when asked. The pattern for the tool install
+   is `danmaclean/databases_colab` (`setup.sh`, `make-lock.sh`, the lock file); the pattern for
+   everything else is shell genomics' `colab/setup.sh`. Both were read on 2026-12-04, as was
+   shell genomics' `CONVERT_SPEC.md`.
+2. Then carry on down section 10. Section 10 is the authoritative order: the publishing
    workflows and a minimal trial script are built before questions 3–6, 18 and 19 are settled,
    because question 5 needs the trial.
 
@@ -351,6 +352,19 @@ Checked on 2026-12-03 by requesting the first kilobyte of each.
 | `run_variant_calling.sh` | `datacarpentry/wrangling-genomics`, `gh-pages` branch, `files/` | Already linked from `automation.qmd` |
 | `NexteraPE-PE.fa` | `usadellab/Trimmomatic`, `adapters/` | Also ships with a conda install of Trimmomatic |
 
+ENA file report for the six read files, fetched 2026-12-04 (sizes in bytes, then MD5). The
+total is 1,271,826,978 bytes. Each sits at
+`ftp.sra.ebi.ac.uk/vol1/fastq/SRR258/00N/<run>/<file>`, where N is the run's last digit.
+
+| File | Bytes | MD5 |
+|---|---|---|
+| `SRR2589044_1.fastq.gz` | 129138426 | `21476c1587a76d4160b346fa3668561c` |
+| `SRR2589044_2.fastq.gz` | 134214678 | `631c06c60f81e7766eb548b57b37ed26` |
+| `SRR2584863_1.fastq.gz` | 183292913 | `4a1529a4165970302d6d8cb50b6e7a43` |
+| `SRR2584863_2.fastq.gz` | 191090316 | `33492a66dcc95c3f8fc847b41d2c8ceb` |
+| `SRR2584866_1.fastq.gz` | 323891149 | `8e13edae2126bdaa6afe6a8e9871ec80` |
+| `SRR2584866_2.fastq.gz` | 310299496 | `b2eec14b37fa6963e90682a52f9e6174` |
+
 Not checked: whether these match the HPC copy in `/tsl/data/dc_workshop/` file for file, and
 what else that directory contains. The maintainer has HPC access; a listing with checksums
 would settle it.
@@ -375,6 +389,16 @@ are now decisions; the numbering is kept so old references still work.
 6. **Tool versions.** Match the HPC versions the lesson shows (bwa 0.7.5 and samtools 1.9 are
    old, and may not be installable from bioconda alongside the others) or use current ones and
    update the example output.
+    Checked 2026-12-04 against the bioconda package index, and by asking `mamba` to solve for
+    linux-64 without installing anything. A successful solve shows the packages can be
+    installed together; it does not show that they run.
+    - bioconda has no bwa 0.7.5. The nearest are 0.7.4 and 0.7.8.
+    - FastQC 0.11.8, Trimmomatic 0.39, bwa 0.7.8, samtools 1.9 and bcftools 1.9 solve together:
+      89 packages, about 275 MB to download.
+    - Current versions (FastQC 0.13.0, Trimmomatic 0.42, bwa 0.7.19, samtools and bcftools
+      1.25) solve together: 92 packages, about 259 MB.
+    - So the exact HPC set is not available whatever is chosen, and some example output
+      changes either way.
 13. Settled 2026-12-04: decision 24.
 14. Settled 2026-12-04: decision 25.
 15. Settled 2026-12-04: decision 26. The first CI render is the confirmation.
@@ -425,8 +449,7 @@ To be settled by trials on a free Colab machine, run by the maintainer. Move row
 1. Create the conversion branch, `colab-conversion`. Everything below happens there.
 2. Settle questions 13–16 with the maintainer. They need no trial. Done 2026-12-04.
 3. Publishing: adjust `_quarto.yml` as decided, add the render and publish workflows, push when
-   the maintainer says, and confirm the render check passes. Built 2026-12-04; push and check
-   still to do.
+   the maintainer says, and confirm the render check passes. Done 2026-12-04.
 4. Draft a minimal setup script and notebook that installs the tools and fetches the full-size
    data, so the maintainer can run the timing trial for questions 5 and 6. Record the results
    in section 8.
