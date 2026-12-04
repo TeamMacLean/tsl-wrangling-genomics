@@ -94,10 +94,14 @@ live, and the stale `Wrangling-genomics.pdf` that the first publish had copied f
 9. The `colab-conversion` branch was deleted, locally and on GitHub, after checking that
    `main` held everything on it.
 
-**One closing step remains:**
+8. The maintainer ran the setup cell from the notebook on `main`: it works.
 
-8. **The maintainer** runs the notebook once from the link on the live site. Record the
-   result here; then nothing remains.
+Closing off, the same day: `README.md` was rewritten to describe the converted repo. The
+maintainer accepted that the Colab screenshots show `colab-conversion` in the setup cell.
+
+**Nothing remains for the conversion.** One thing to remember: when the notebook changes, a
+browser tab that already has it open keeps the old copy, so tell students to open the link
+afresh.
 
 From now on every push to `main` republishes the live site.
 
