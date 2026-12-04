@@ -1,6 +1,6 @@
 # Conversion spec: moving wrangling genomics off the HPC
 
-Status: setup script, notebook, CI check and walkthrough built on 2026-12-04 after a successful Colab trial; the CI check has not yet run. Shell genomics, the course taught just before this one, was converted and
+Status: setup script, notebook, CI check and walkthrough built and passing in CI (2026-12-04); next is the maintainer's full Colab trial, then the lesson text. Shell genomics, the course taught just before this one, was converted and
 went live on 2026-12-04; this spec carries over everything that conversion decided and learned.
 Written 2026-12-04 by the shell genomics session, for `TeamMacLean/tsl-wrangling-genomics`.
 
@@ -65,15 +65,19 @@ Done on 2026-12-04:
 
 **Next, in order:**
 
-1. Get `colab-setup.yml` passing. It needs the branch pushed (ask the maintainer), and it has
-   never run: nothing in it, in `tests/lesson-walkthrough.sh` or in
-   `tests/check-download-cells.py` could be tried locally, because they need root on Linux.
-   Expect to fix things. Its transcript is then the source for the example output.
-2. Section 10, step 7: the maintainer's full Colab trial. What only Colab can show: that the
+1. Section 10, step 7: the maintainer's full Colab trial. What only Colab can show: that the
    two download cells start a browser download (`google.colab.files.download` is recalled,
    not tested), that the reset cell works, and that setup re-run on a used machine leaves
    work alone.
-3. Section 10, step 8: the lesson text.
+2. Section 10, step 8: the lesson text. Agree the approach with the maintainer first. The
+   source for example output is the walkthrough's transcript: `gh run view <run> --log -R
+   TeamMacLean/tsl-wrangling-genomics`, step "Walk through the lesson's commands as the
+   course user". The first passing run is 47339599956.
+
+`colab-setup.yml` passed on its first run, on 2026-12-04 (run 47339599956), in seven minutes.
+Checked in its log, not only by its green tick: setup took 69 seconds in the container;
+Trimmomatic's read counts match the lesson; the three samples give 10, 25 and 766 variants;
+`fastqc_reports.zip` held six reports (1.3 MB) and `igv_files.zip` four files (32.9 MB).
 
 Built on 2026-12-04 after decisions 31–35:
 
@@ -592,7 +596,7 @@ automation chapter's scripts, a re-run of setup on Colab, and a disconnect.
    in section 8. Done 2026-12-04.
 5. Settle questions 3–6, 18 and 19 in the light of the trial.
 6. Finish the setup script, the notebook (including the IGV and FastQC download cells), the CI
-   check and a lesson walkthrough test. Built 2026-12-04; the CI check has still to pass.
+   check and a lesson walkthrough test. Done 2026-12-04.
 7. Maintainer runs a full Colab trial. Record results.
 8. Edit the lesson text to match, using real output from the walkthrough and the trial. The
    maintainer supplies screenshots.
