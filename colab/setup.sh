@@ -4,10 +4,6 @@
 # In a Colab cell:
 #   !curl -fsSL https://raw.githubusercontent.com/TeamMacLean/tsl-wrangling-genomics/main/colab/setup.sh | bash
 #
-# TRIAL VERSION (CONVERT_SPEC.md, decision 29). It exists to find out how long
-# the install, the downloads and the lesson's slow commands take on Colab. It
-# prints the time each step took.
-#
 # What it does:
 #   1. Makes sure the programs the lesson uses are there: nano, less, unzip,
 #      and man with its manual pages (Colab's Ubuntu image ships without them).
@@ -144,10 +140,6 @@ check() {
   fi
 }
 
-# Each step reports how long it took.
-step_start() { STEP_T0=$SECONDS; }
-step_end() { echo "      took $((SECONDS - STEP_T0)) seconds"; }
-
 # Run a command as the course user in a login shell, which is how the
 # terminal runs things. When not root, just run it.
 as_learner() {
@@ -184,7 +176,7 @@ install_programs() {
     return
   fi
 
-  echo "[1/$STEPS] Installing nano, less, unzip and the manual pages (about a minute)"
+  echo "[1/$STEPS] Installing nano, less, unzip and the manual pages (under a minute)"
   export DEBIAN_FRONTEND=noninteractive
   local log="$WORK/apt.log"
 
@@ -253,7 +245,7 @@ install_tools() {
   if [ -f "$PREFIX/.lock-sha256" ] && [ "$(cat "$PREFIX/.lock-sha256")" = "$lock_sum" ]; then
     echo "[3/$STEPS] Tools already installed in $PREFIX"
   else
-    echo "[3/$STEPS] Installing FastQC, Trimmomatic, bwa, samtools and bcftools (a few minutes)"
+    echo "[3/$STEPS] Installing FastQC, Trimmomatic, bwa, samtools and bcftools (about a minute)"
     fetch "https://github.com/mamba-org/micromamba-releases/releases/download/$MM_VERSION/micromamba-linux-64" \
       "$WORK/micromamba"
     check sha256 "$MM_SHA256" "$WORK/micromamba"
@@ -314,20 +306,17 @@ finished() {
 install_data() {
   echo "[4/$STEPS] Fetching the lesson data into $DATA"
   mkdir -p "$DATA"
-  local stage sum name t0
+  local stage sum name
 
   if wanted untrimmed_fastq; then
     stage="$DATA/.untrimmed_fastq.partial"
-    echo "      untrimmed_fastq: six files of reads, 1.3 Gb in all (the slow part)"
+    echo "      untrimmed_fastq: six files of reads, 1.3 Gb in all"
     while read -r sum name; do
       if [ -f "$stage/$name" ] && matches md5 "$sum" "$stage/$name"; then
-        echo "        $name  kept from an earlier run"
-        continue
+        continue  # arrived complete on an earlier run that then stopped
       fi
-      t0=$SECONDS
       fetch "$DATA_RELEASE/$name" "$stage/$name"
       check md5 "$sum" "$stage/$name"
-      echo "        $name  $((SECONDS - t0)) seconds"
     done <<EOF
 $READS
 EOF
@@ -391,11 +380,11 @@ RC
 }
 
 TOTAL_T0=$SECONDS
-step_start; install_programs;   step_end
-step_start; create_user;        step_end
-step_start; install_tools;      step_end
-step_start; install_data;       step_end
-step_start; configure_terminal; step_end
+install_programs
+create_user
+install_tools
+install_data
+configure_terminal
 
 # What the course user's terminal will find. Versions are asked for as that
 # user, in a login shell, because that is where the lesson runs them.
@@ -432,5 +421,5 @@ for d in untrimmed_fastq ref_genome trimmed_fastq_small; do
   fi
 done
 echo
-echo "Setup took $((SECONDS - TOTAL_T0)) seconds in all."
+echo "Setup took $((SECONDS - TOTAL_T0)) seconds."
 echo "Now open the terminal and carry on with the lesson."

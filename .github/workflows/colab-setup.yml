@@ -1,0 +1,155 @@
+name: Check Colab setup script
+
+# Runs colab/setup.sh as root in a minimised Ubuntu container, checks that the
+# programs, tools and data the lesson needs are in place, then walks through
+# the lesson's commands as the course user and runs the notebook's download
+# cells. This is a stand-in for Colab, not Colab itself: it catches a broken
+# script, not changes in how Colab's terminal or downloads behave.
+#
+# Colab's image was Ubuntu 24.04 when checked on 2026-12-04.
+# The run takes about a quarter of an hour, most of it FastQC and Trimmomatic
+# on the full-size reads.
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ['colab/**', '.github/workflows/colab-setup.yml']
+  push:
+    branches-ignore: [main, gh-pages]
+    paths: ['colab/**', '.github/workflows/colab-setup.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: colab-setup-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    container: ubuntu:24.04
+    timeout-minutes: 45
+    env:
+      DATA: /home/student/dc_workshop/data
+    steps:
+      - name: Install what Colab already has
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends curl ca-certificates python3
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Confirm the container starts without manual pages
+        run: |
+          # A stub `man` exits 0 without finding anything, so test for the page file.
+          if [ -f "$(man -w ls 2>/dev/null)" ]; then
+            echo "::warning::This image already has manual pages, so the restore step is not being exercised."
+          else
+            echo "No manual pages yet, as expected."
+          fi
+
+      - name: Run setup
+        # The lock file comes from this checkout; the data comes from the
+        # data release, as it does for students.
+        run: WRANGLE_BASE="file://$GITHUB_WORKSPACE" bash colab/setup.sh
+
+      - name: Check programs and manual pages
+        run: |
+          set -eu
+          for prog in bash nano less unzip man grep curl gzip gunzip; do
+            command -v "$prog"
+          done
+          test -f "$(man -w ls)"
+          test -f "$(man -w grep)"
+          man ls | grep -q "list directory contents"
+
+      - name: Check the tools, as the course user
+        run: |
+          set -eu
+          as_student() { su - student -c "$1" 2>&1; }
+          as_student 'fastqc --version'        | grep -qx 'FastQC v0.11.8'
+          as_student 'trimmomatic -version'    | grep -qx '0.39'
+          as_student 'bwa || true'             | grep -q  '^Version: 0.7.8'
+          as_student 'samtools --version'      | grep -qx 'samtools 1.9'
+          as_student 'bcftools --version'      | grep -qx 'bcftools 1.9'
+          as_student 'command -v vcfutils.pl'  | grep -qx '/usr/local/bin/vcfutils.pl'
+          # The tools' own directory must not be on the course user's path:
+          # it holds an old curl and Python that would shadow the system's.
+          if as_student 'echo "$PATH"' | grep -q /opt/wrangling; then
+            echo "The tools directory is on the course user's path" >&2
+            exit 1
+          fi
+          test "$(as_student 'command -v curl')" = /usr/bin/curl
+
+      - name: Check the course user and data
+        run: |
+          set -eu
+          test "$(su - student -c pwd)" = /home/student
+          test "$(ls "$DATA")" = "$(printf 'ref_genome\ntrimmed_fastq_small\nuntrimmed_fastq')"
+          test "$(ls "$DATA/untrimmed_fastq" | wc -l)" = 7
+          test -f "$DATA/untrimmed_fastq/NexteraPE-PE.fa"
+          test "$(ls "$DATA"/untrimmed_fastq/*.fastq.gz | wc -l)" = 6
+          test "$(ls "$DATA/ref_genome")" = ecoli_rel606.fasta.gz
+          test "$(ls "$DATA"/trimmed_fastq_small/*.trim.sub.fastq | wc -l)" = 6
+          test "$(stat -c %U "$DATA/untrimmed_fastq/SRR2589044_1.fastq.gz")" = student
+          test "$(stat -c %U /home/student/dc_workshop)" = student
+          test -z "$(ls -A "$DATA" | grep partial || true)"
+
+      - name: Check a re-run keeps existing work
+        run: |
+          set -eu
+          # What a student will have done: unzipped files in place, made
+          # files of their own, and made a results folder.
+          su - student -c "gunzip $DATA/ref_genome/ecoli_rel606.fasta.gz"
+          su - student -c "echo mine > $DATA/untrimmed_fastq/mine.txt"
+          su - student -c "mkdir -p ~/dc_workshop/results && echo mine > ~/dc_workshop/results/mine.txt"
+          WRANGLE_BASE="file://$GITHUB_WORKSPACE" bash colab/setup.sh
+          test -f "$DATA/untrimmed_fastq/mine.txt"
+          test "$(ls "$DATA/ref_genome")" = ecoli_rel606.fasta
+          test -f /home/student/dc_workshop/results/mine.txt
+          test "$(grep -c 'log in as the course user' "$HOME/.bashrc")" = 1
+
+      - name: Check a reset gives fresh data and keeps results
+        run: |
+          set -eu
+          WRANGLE_RESET=1 WRANGLE_BASE="file://$GITHUB_WORKSPACE" bash colab/setup.sh
+          test ! -e "$DATA/untrimmed_fastq/mine.txt"
+          test "$(ls "$DATA/ref_genome")" = ecoli_rel606.fasta.gz
+          test "$(ls "$DATA/untrimmed_fastq" | wc -l)" = 7
+          test -f /home/student/dc_workshop/results/mine.txt
+          test "$(stat -c %U "$DATA/untrimmed_fastq")" = student
+          rm /home/student/dc_workshop/results/mine.txt
+
+      - name: Check setup adds to a dc_workshop that is already there
+        # The shell genomics course ends with students making ~/dc_workshop
+        # with docs, data and results inside. Setup on that machine must
+        # fill in the data and leave the rest.
+        run: |
+          set -eu
+          rm -rf /home/student/dc_workshop
+          su - student -c 'mkdir -p ~/dc_workshop/docs ~/dc_workshop/data ~/dc_workshop/results && echo notes > ~/dc_workshop/docs/notes.txt'
+          WRANGLE_BASE="file://$GITHUB_WORKSPACE" bash colab/setup.sh
+          test -f /home/student/dc_workshop/docs/notes.txt
+          test "$(ls "$DATA")" = "$(printf 'ref_genome\ntrimmed_fastq_small\nuntrimmed_fastq')"
+          test "$(stat -c %U "$DATA/ref_genome/ecoli_rel606.fasta.gz")" = student
+
+      - name: Check an interactive root shell becomes the course user
+        # Colab's terminal starts an interactive root shell; commands typed
+        # into it should run as the course user, in their home directory.
+        run: |
+          set -eu
+          cd /
+          test "$(echo whoami | bash -i 2>/dev/null)" = student
+          test "$(echo pwd | bash -i 2>/dev/null)" = /home/student
+
+      - name: Walk through the lesson's commands as the course user
+        run: |
+          set -eu
+          install -m 644 colab/tests/lesson-walkthrough.sh /tmp/lesson-walkthrough.sh
+          su - student -c 'bash /tmp/lesson-walkthrough.sh'
+
+      - name: Run the notebook's download cells
+        run: python3 colab/tests/check-download-cells.py colab/wrangling_genomics.ipynb

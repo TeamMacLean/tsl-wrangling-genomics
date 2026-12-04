@@ -3,24 +3,33 @@
 Students run the course in Google Colab: they open the notebook, run its setup cell, and work in
 Colab's terminal, as they did in the shell genomics course.
 
-**This is a trial version**, built to measure how long setup and the lesson's slow commands take on
-Colab (`CONVERT_SPEC.md`, decision 29). There is no CI check of it yet.
-
 | File | What it is |
 |---|---|
-| `wrangling_genomics.ipynb` | The notebook students open. One setup cell, then instructions to open the terminal |
+| `wrangling_genomics.ipynb` | The notebook students open. One setup cell, instructions to open the terminal, and two cells that download results (the FastQC reports, and the files for IGV) as zip files |
 | `setup.sh` | Run by the setup cell. Installs `nano`, `less`, `unzip` and the manual pages, creates an ordinary user called `student`, installs the tools, puts the lesson data in `/home/student/dc_workshop/data`, and makes Colab's terminal log in as that user |
 | `environment.yml` | The tools and their versions |
 | `wrangling-linux-64.lock` | The exact packages `setup.sh` installs, made from `environment.yml` |
 | `make-lock.sh` | Remakes the lock file. Needs `mamba` or `micromamba` |
+| `tests/lesson-walkthrough.sh` | Runs the lesson's non-interactive commands as `student` and checks the results. Its transcript is the source for the example output in the chapters |
+| `tests/check-download-cells.py` | Runs the notebook's two download cells with a stand-in for Colab's download, and checks what is in each zip file |
 
 Open the notebook in Colab:
 <https://colab.research.google.com/github/TeamMacLean/tsl-wrangling-genomics/blob/colab-conversion/colab/wrangling_genomics.ipynb>
 
 ## The branch name appears in three places
 
-The branch name, `colab-conversion`, is in the link above and in both code cells of the notebook.
+The branch name, `colab-conversion`, is in the link above and in the two code cells of the notebook
+that run `setup.sh` (the setup cell and the reset cell).
 At switch-over all three change to `main`, as does the notebook link in the book once there is one.
+
+## Testing
+
+`.github/workflows/colab-setup.yml` runs `setup.sh` in an `ubuntu:24.04` container as root, checks
+the result, checks that a re-run keeps a student's work and that a reset replaces the data, then
+runs `tests/lesson-walkthrough.sh` as `student` and `tests/check-download-cells.py` as root. It
+takes about a quarter of an hour. Colab's image was Ubuntu 24.04 when checked on 2026-12-04, but
+the container is not Colab: the terminal and the browser downloads can only be checked by opening
+the notebook.
 
 ## How the tools are installed
 

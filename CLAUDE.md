@@ -63,14 +63,15 @@ On the `colab-conversion` branch, as of 2026-12-04. Update this table as the con
 |---|---|
 | `_quarto.yml` | Book config: chapters and theme. HTML only. Still has `output-dir: docs`, which goes at switch-over |
 | `index.qmd`, `intro.qmd`, `quality-control.qmd`, `trimming.qmd`, `variant-calling.qmd`, `automation.qmd`, `references.qmd` | The chapters, in book order |
-| `.github/workflows/` | `render.yml` (render check on pull requests and non-main pushes) and `publish.yml` (render and publish to `gh-pages` on push to `main`). Copied from shell genomics |
-| `colab/` | The Colab notebook, `setup.sh`, and the tool list with its lock file. A trial version so far; see `colab/README.md` |
+| `.github/workflows/` | `render.yml` (render check on pull requests and non-main pushes), `publish.yml` (render and publish to `gh-pages` on push to `main`) and `colab-setup.yml` (runs `setup.sh` and the tests in a container when `colab/` changes; about a quarter of an hour) |
+| `colab/` | The Colab notebook, `setup.sh`, the tool list with its lock file, and two tests. See `colab/README.md`. The lesson data is not here: it is in the repo's `data-v1` release |
 | `images/` | Screenshots: FastQC output, the IGV walkthrough, and some of the HPC terminal and the mapped Windows drive that chapters still use (see "Images" in section 6 of the spec) |
 | `docs/` | The rendered site, committed to git and served by GitHub Pages until switch-over |
 | `wrangling-genomics.Rproj` | The RStudio project file. Kept, as in shell genomics |
 
-There is no lesson data in the repo. On the HPC it is copied from `/tsl/data/dc_workshop/`; the
-public sources are listed in section 6 of `CONVERT_SPEC.md`.
+There is no lesson data in the repo. On the HPC it is copied from `/tsl/data/dc_workshop/`. For
+Colab, `setup.sh` fetches it from the `data-v1` release of this repo, which holds copies of the
+public files listed in section 6 of `CONVERT_SPEC.md`.
 
 ## Building
 
@@ -83,7 +84,7 @@ pushed by hand. There is no CI.
   `danmaclean/intro_to_stats`. Built 2026-12-04: `render.yml` renders on every pull request and
   non-main push and fails on any error; `publish.yml` renders on push to `main` and publishes to
   `gh-pages`, so it does nothing until switch-over. `docs/` leaves git at switch-over.
-- Still to build: a third workflow that checks the Colab setup script, as in shell genomics.
+- `colab-setup.yml` checks the Colab setup script, as in shell genomics. Built 2026-12-04.
 - At switch-over the order matters, because Pages serves `docs/` from `main` until the maintainer
   changes the Pages source in the repo settings. Follow the sequence in section 5 of the spec,
   which includes two steps that are easy to miss: push an empty `gh-pages` branch before the

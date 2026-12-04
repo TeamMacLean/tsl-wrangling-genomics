@@ -1,6 +1,6 @@
 # Conversion spec: moving wrangling genomics off the HPC
 
-Status: the Colab timing trial passed on 2026-12-04; next is settling questions 3–5, 18 and 19, then finishing the setup script, notebook and CI check. Shell genomics, the course taught just before this one, was converted and
+Status: setup script, notebook, CI check and walkthrough built on 2026-12-04 after a successful Colab trial; the CI check has not yet run. Shell genomics, the course taught just before this one, was converted and
 went live on 2026-12-04; this spec carries over everything that conversion decided and learned.
 Written 2026-12-04 by the shell genomics session, for `TeamMacLean/tsl-wrangling-genomics`.
 
@@ -65,11 +65,35 @@ Done on 2026-12-04:
 
 **Next, in order:**
 
-1. Settle questions 3, 4, 5, 18 and 19 with the maintainer (section 10, step 5). The trial
-   they waited for is done; its results are in section 8. This session's recommendations
-   were put to the maintainer on 2026-12-04; see the notes under each question.
-2. Then section 10, step 6: finish the setup script and notebook, with the download cells,
-   the CI check (in an `ubuntu:24.04` container) and the lesson walkthrough.
+1. Get `colab-setup.yml` passing. It needs the branch pushed (ask the maintainer), and it has
+   never run: nothing in it, in `tests/lesson-walkthrough.sh` or in
+   `tests/check-download-cells.py` could be tried locally, because they need root on Linux.
+   Expect to fix things. Its transcript is then the source for the example output.
+2. Section 10, step 7: the maintainer's full Colab trial. What only Colab can show: that the
+   two download cells start a browser download (`google.colab.files.download` is recalled,
+   not tested), that the reset cell works, and that setup re-run on a used machine leaves
+   work alone.
+3. Section 10, step 8: the lesson text.
+
+Built on 2026-12-04 after decisions 31–35:
+
+- `colab/setup.sh` finished: the trial's timings are gone apart from one total at the end.
+- `colab/wrangling_genomics.ipynb`: a section "3. Download results to your own computer"
+  with a cell for the FastQC reports (`fastqc_reports.zip`) and one for the IGV files
+  (`igv_files.zip`). Each says what is missing if run too early.
+- `colab/tests/lesson-walkthrough.sh` and `colab/tests/check-download-cells.py`.
+- `.github/workflows/colab-setup.yml`, in an `ubuntu:24.04` container. Beyond what shell
+  genomics checks, it checks tool versions as `student`, that the tools' directory is not on
+  `student`'s path, and that setup fills in a `dc_workshop` left by shell genomics.
+
+Noticed in the lesson text, for step 8, not fixed:
+
+- `automation.qmd` points to `~/.solutions/wrangling-solutions/…` twice. Nothing provides
+  that directory, on the HPC copy as far as is known or on Colab.
+- `automation.qmd`'s printed copy of `run_variant_calling.sh` has three `source package`
+  lines; the copy students download from the Carpentries does not, so it runs as it is.
+- The walkthrough expects 10, 25 and 766 variants for the three samples, the numbers in
+  `automation.qmd`. `variant-calling.qmd` says 765 for the third.
 
 The maintainer's raw terminal output from the trial is in a file called `pastes` at the top
 of the working copy. It is not in git.
@@ -189,6 +213,21 @@ Taken on 2026-12-04 in this repo's first session:
     session's choice, as a second path would only ever run on a bad day; the maintainer has
     not ruled on it. New data means a new release (`data-v2`), never changed files in an old
     one.
+
+Taken on 2026-12-04 after the Colab trial (section 8):
+
+31. **Full-size reads for quality control and trimming.** Settles question 5.
+32. **Loss of work across sessions is accepted**, as in shell genomics: decision 12 is
+    confirmed for this course. Settles question 3.
+33. **FastQC reports leave Colab the way the IGV files do**: a notebook cell zips the six HTML
+    reports and downloads the zip file. Settles question 4.
+34. **Re-running setup leaves each of the three data folders alone if it exists**; the reset
+    cell replaces all three. Nothing else in `dc_workshop` is touched either way. Settles
+    question 19.
+35. **The CI check fetches all the data from the release each time**, and its walkthrough runs
+    FastQC on all six files, Trimmomatic on one sample (not the loop), the whole variant
+    calling chapter, and `run_variant_calling.sh` on the small reads. It runs only when
+    `colab/` changes. Settles question 18.
 
 ## 3. Design principles
 
@@ -553,7 +592,7 @@ automation chapter's scripts, a re-run of setup on Colab, and a disconnect.
    in section 8. Done 2026-12-04.
 5. Settle questions 3–6, 18 and 19 in the light of the trial.
 6. Finish the setup script, the notebook (including the IGV and FastQC download cells), the CI
-   check and a lesson walkthrough test.
+   check and a lesson walkthrough test. Built 2026-12-04; the CI check has still to pass.
 7. Maintainer runs a full Colab trial. Record results.
 8. Edit the lesson text to match, using real output from the walkthrough and the trial. The
    maintainer supplies screenshots.
