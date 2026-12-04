@@ -65,7 +65,7 @@ On the `colab-conversion` branch, as of 2026-12-04. Update this table as the con
 | `index.qmd`, `intro.qmd`, `quality-control.qmd`, `trimming.qmd`, `variant-calling.qmd`, `automation.qmd`, `references.qmd` | The chapters, in book order |
 | `.github/workflows/` | `render.yml` (render check on pull requests and non-main pushes), `publish.yml` (render and publish to `gh-pages` on push to `main`) and `colab-setup.yml` (runs `setup.sh` and the tests in a container when `colab/` changes; about a quarter of an hour) |
 | `colab/` | The Colab notebook, `setup.sh`, the tool list with its lock file, and two tests. See `colab/README.md`. The lesson data is not here: it is in the repo's `data-v1` release |
-| `images/` | Screenshots: FastQC output, the IGV walkthrough, and some of the HPC terminal and the mapped Windows drive that chapters still use (see "Images" in section 6 of the spec) |
+| `images/` | Colab screenshots from the maintainer, FastQC plots, the SAM/BAM diagrams and the IGV walkthrough. All are used |
 | `docs/` | The rendered site, committed to git and served by GitHub Pages until switch-over |
 | `wrangling-genomics.Rproj` | The RStudio project file. Kept, as in shell genomics |
 

@@ -1,6 +1,6 @@
 # Conversion spec: moving wrangling genomics off the HPC
 
-Status: setup script, notebook, CI check and walkthrough built and passing in CI (2026-12-04); the full Colab trial passed too; next is the lesson text. Shell genomics, the course taught just before this one, was converted and
+Status: setup script, notebook, CI check and walkthrough built and passing in CI (2026-12-04); the full Colab trial passed and the lesson text is edited; next is the maintainer's read-through, then switch-over. Shell genomics, the course taught just before this one, was converted and
 went live on 2026-12-04; this spec carries over everything that conversion decided and learned.
 Written 2026-12-04 by the shell genomics session, for `TeamMacLean/tsl-wrangling-genomics`.
 
@@ -65,16 +65,47 @@ Done on 2026-12-04:
 
 **Next, in order:**
 
-1. Section 10, step 7 is done: the full Colab trial passed on 2026-12-04 (section 8).
-2. Section 10, step 8: the lesson text. Agree the approach with the maintainer first. The
-   source for example output is the walkthrough's transcript: `gh run view <run> --log -R
-   TeamMacLean/tsl-wrangling-genomics`, step "Walk through the lesson's commands as the
-   course user". The first passing run is 47339599956.
+1. The maintainer reads the converted chapters and says what to change. To read them:
+   `quarto render --output-dir _book`, then open `_book/index.html`.
+2. Section 10, step 9: switch-over, in the sequence in section 5, **when the maintainer
+   decides** (question 17). At step 3 of that sequence the branch name changes to `main` in
+   four places: the notebook's setup and reset cells, `colab/README.md`, and the notebook
+   link in `quality-control.qmd`. `setup.sh`'s default is already `main`.
 
-`colab-setup.yml` passed on its first run, on 2026-12-04 (run 47339599956), in seven minutes.
-Checked in its log, not only by its green tick: setup took 69 seconds in the container;
-Trimmomatic's read counts match the lesson; the three samples give 10, 25 and 766 variants;
-`fastqc_reports.zip` held six reports (1.3 MB) and `igv_files.zip` four files (32.9 MB).
+Lesson text edited on 2026-12-04 (section 10, step 8; decision 36):
+
+- `quality-control.qmd`: the `ssh`, `interactive` and `cp` section became "Get set up on the
+  remote computer", in shell genomics' words, with three screenshots and a note that Colab
+  computers are temporary; `source package` removed; the reports are downloaded with the
+  notebook's cell (one screenshot); FastQC's time is "about three minutes"; listings now
+  include `NexteraPE-PE.fa`, which the HPC listings did not show.
+- `trimming.qmd`: `source package` removed; a sentence says setup put `NexteraPE-PE.fa`
+  beside the reads; "two to three minutes"; listing refreshed.
+- `variant-calling.qmd`: the "Option 1" heading is gone; three `source package` blocks
+  removed; `bwa index` output is the maintainer's from Colab; 766 variants; bcftools 1.9 in
+  the VCF header; IGV files come from the notebook's cell; the IGV tip is the callout in
+  decision 21.
+- `automation.qmd`: seven `source package` lines removed from the scripts as printed; the
+  `~/.solutions` mentions removed; the solution's sentence corrected.
+- `trimming.qmd`, `variant-calling.qmd` and `automation.qmd` each open with a reminder to
+  re-run setup after a disconnect. The one in `automation.qmd` also says to unzip the
+  reference genome again, which `run_variant_calling.sh` needs.
+- Example output is from the CI walkthrough (run 47339599956) or the maintainer's trial.
+  The Trimmomatic and `samtools flagstat` output already in the lesson matched it exactly.
+- The book renders locally with no warnings.
+
+Left as they were, for the maintainer to judge:
+
+- The book says setup takes "a few minutes"; the notebook, and so the screenshots, say
+  "about two minutes". Setup took 119 seconds in the first trial and 267 in the
+  `ready.png` screenshot.
+- The Trimmomatic loop is still quoted at "about 12 minutes". Estimated to be right, not run.
+- The bonus exercise in `automation.qmd` runs the script on the full-size trimmed reads;
+  the script as downloaded reads `trimmed_fastq_small`, so students must edit it. Not tried.
+- The example VCF header in `variant-calling.qmd` is still the Carpentries' own (dated
+  2018), with only the version numbers changed.
+
+`colab-setup.yml` and the render check both pass. First passing setup run: 47339599956.
 
 Built on 2026-12-04 after decisions 31–35:
 
@@ -86,15 +117,6 @@ Built on 2026-12-04 after decisions 31–35:
 - `.github/workflows/colab-setup.yml`, in an `ubuntu:24.04` container. Beyond what shell
   genomics checks, it checks tool versions as `student`, that the tools' directory is not on
   `student`'s path, and that setup fills in a `dc_workshop` left by shell genomics.
-
-Noticed in the lesson text, for step 8, not fixed:
-
-- `automation.qmd` points to `~/.solutions/wrangling-solutions/…` twice. Nothing provides
-  that directory, on the HPC copy as far as is known or on Colab.
-- `automation.qmd`'s printed copy of `run_variant_calling.sh` has three `source package`
-  lines; the copy students download from the Carpentries does not, so it runs as it is.
-- The walkthrough expects 10, 25 and 766 variants for the three samples, the numbers in
-  `automation.qmd`. `variant-calling.qmd` says 765 for the third.
 
 The maintainer's raw terminal output from the trial is in a file called `pastes` at the top
 of the working copy. It is not in git.
@@ -229,6 +251,10 @@ Taken on 2026-12-04 after the Colab trial (section 8):
     FastQC on all six files, Trimmomatic on one sample (not the loop), the whole variant
     calling chapter, and `run_variant_calling.sh` on the small reads. It runs only when
     `colab/` changes. Settles question 18.
+36. **Lesson text** (2026-12-04): the HPC terminal screenshots are replaced by text output,
+    not by new screenshots; both mentions of `~/.solutions/wrangling-solutions/` in
+    `automation.qmd` are removed; and the garbled sentence in that chapter's solution
+    ("SRR2584866 from generation 766 mutations") is corrected.
 
 ## 3. Design principles
 
@@ -387,16 +413,19 @@ Checked on 2026-12-04 by reading the repo and its GitHub settings, unless marked
 
 ### Images
 
-Checked on 2026-12-04 by searching the chapters for each file name, and by opening the three
-marked "seen".
+As of 2026-12-04, after the lesson text was edited. Every image in `images/` is used by a
+chapter, and every image a chapter refers to exists (checked by script).
 
 | Image | Used in | Notes |
 |---|---|---|
-| `transfer-results-to-local.png` | `quality-control.qmd` | The mapped Windows drive. Goes when the download step is rewritten |
-| `fastqc-help.png`, `fastqc-output.png`, `cat-fastqc-summary.png` | `quality-control.qmd` | Seen: MobaXterm windows showing the HPC prompt; `fastqc-help.png` also shows `source package`. Staying for now (decision 22) |
-| `unzip-fastqc-output-file.png` | `quality-control.qmd` | Not opened; probably the same kind |
-| `start-interactive-session.png`, `download-data.png`, `downloaded-data-in-windows.png`, `move-data-do-server.png`, `transfer-results-to-local-01.png`, `fastqc-results-dir.png` | No chapter | Removed on the branch, 2026-12-04 |
-| `pipeline.png`, `fastqc-good.png`, `fastqc-bad.png`, `sam_bam.png`, `sam_bam3.png`, the four `igv-*.png` | `quality-control.qmd`, `variant-calling.qmd` | Not HPC-specific by name; not opened |
+| `ipynb_in_colab.png`, `ready.png`, `terminal.png`, `download_cells.png` | `quality-control.qmd` | Colab screenshots from the maintainer, 2026-12-04, with alt text. They show `colab-conversion` in the setup cell, and "about two minutes" for setup |
+| `pipeline.png`, `fastqc-good.png`, `fastqc-bad.png` | `quality-control.qmd` | Unchanged |
+| `sam_bam.png`, `sam_bam3.png`, the four `igv-*.png` | `variant-calling.qmd` | Unchanged. The IGV screenshots were not reviewed |
+
+Removed on the branch: six images no chapter used, and five HPC or Windows-drive screenshots
+replaced by text output or by the notebook's download cell (`fastqc-help.png`,
+`fastqc-output.png`, `unzip-fastqc-output-file.png`, `cat-fastqc-summary.png`,
+`transfer-results-to-local.png`).
 
 ### Joining up with shell genomics
 
@@ -608,5 +637,5 @@ before there are reports, and loading the four files into IGV.
    check and a lesson walkthrough test. Done 2026-12-04.
 7. Maintainer runs a full Colab trial. Record results. Done 2026-12-04.
 8. Edit the lesson text to match, using real output from the walkthrough and the trial. The
-   maintainer supplies screenshots.
+   maintainer supplies screenshots. Done 2026-12-04, subject to the maintainer's read-through.
 9. Switch-over, in the sequence in section 5, when the maintainer decides.

@@ -28,15 +28,8 @@ In the previous episode, we took a high-level look at the quality of each of our
 We will use a program called Trimmomatic [@bolger2014trimmomatic] to filter poor quality reads and trim poor quality bases from our samples.
 
 ::: callout-important
-Make sure to be connected to the server.
+Make sure you have the terminal open on the remote computer. If Colab has disconnected since the last lesson, run the setup cell in the course notebook again and reopen the terminal.
 :::
-
-Let's load Trimmomatic to our interactive session on the server.
-
-``` bash
-$ source package trimmomatic-0.39
-loaded /nbi/software/production/bin/trimmomatic-0.39
-```
 
 ### Trimmomatic options
 
@@ -92,7 +85,7 @@ Now we will run Trimmomatic on our data. To begin, navigate to your `untrimmed_f
 $ cd ~/dc_workshop/data/untrimmed_fastq
 ```
 
-We are going to run Trimmomatic on one of our paired-end samples. While using FastQC we saw that Nextera adapters were present in our samples. The adapter sequences came with the installation of Trimmomatic.
+We are going to run Trimmomatic on one of our paired-end samples. While using FastQC we saw that Nextera adapters were present in our samples. The adapter sequences came with the installation of Trimmomatic. Setup has put a copy of them, a file called `NexteraPE-PE.fa`, in this directory.
 
 We will also use a sliding window of size 4 that will remove bases if their phred score is below 20 (like in our example above). We will also discard any reads that do not have at least 25 bases remaining after this trimming step. Three additional pieces of code are also added to the end of the ILLUMINACLIP step. These three additional numbers (2:40:15) tell Trimmomatic how to handle sequence matches to the Nextera adapters. A detailed explanation of how they work is advanced for this particular lesson. For now we will use these numbers as a default and recognise they are needed to for Trimmomatic to run properly.
 
@@ -105,7 +98,7 @@ $ trimmomatic PE SRR2589044_1.fastq.gz SRR2589044_2.fastq.gz \
                 ILLUMINACLIP:NexteraPE-PE.fa:2:40:15
 ```
 
-This command will take about two minutes to run.
+This command will take two to three minutes to run.
 
 ::: callout-note
 ## About multiline commands
@@ -174,12 +167,12 @@ The output files are also FASTQ files. It should be smaller than our input file,
 
 ``` bash
 $ ls SRR2589044* -l -h
--rwx------ 1 [username] TSL_20 124M Aug 11 11:00 SRR2589044_1.fastq.gz
--rwx------ 1 [username] TSL_20 105M Aug 11 15:56 SRR2589044_1.trim.fastq.gz
--rwx------ 1 [username] TSL_20 8.4M Aug 11 15:56 SRR2589044_1un.trim.fastq.gz
--rwx------ 1 [username] TSL_20 128M Aug 11 11:01 SRR2589044_2.fastq.gz
--rwx------ 1 [username] TSL_20 103M Aug 11 15:56 SRR2589044_2.trim.fastq.gz
--rwx------ 1 [username] TSL_20 276K Aug 11 15:56 SRR2589044_2un.trim.fastq.gz
+-rw-r--r-- 1 student student 124M Dec  4 13:02 SRR2589044_1.fastq.gz
+-rw-rw-r-- 1 student student  94M Dec  4 13:04 SRR2589044_1.trim.fastq.gz
+-rw-rw-r-- 1 student student  18M Dec  4 13:04 SRR2589044_1un.trim.fastq.gz
+-rw-r--r-- 1 student student 128M Dec  4 13:02 SRR2589044_2.fastq.gz
+-rw-rw-r-- 1 student student  91M Dec  4 13:04 SRR2589044_2.trim.fastq.gz
+-rw-rw-r-- 1 student student 271K Dec  4 13:04 SRR2589044_2un.trim.fastq.gz
 ```
 
 We have just successfully run Trimmomatic on one of our FASTQ files! However, there is some bad news. Trimmomatic can only operate on one sample at a time and we have more than one sample. The good news is that we can use a `for` loop to iterate through our sample files quickly!
@@ -213,15 +206,16 @@ Once it is done running, take a look at your directory contents.
 
 ``` bash
 $ ls
-SRR2584863_1.fastq.gz         SRR2584866_2.fastq.gz
-SRR2584863_1.trim.fastq.gz    SRR2584866_2.trim.fastq.gz
-SRR2584863_1un.trim.fastq.gz  SRR2584866_2un.trim.fastq.gz
-SRR2584863_2.fastq.gz         SRR2589044_1.fastq.gz
-SRR2584863_2.trim.fastq.gz    SRR2589044_1.trim.fastq.gz
-SRR2584863_2un.trim.fastq.gz  SRR2589044_1un.trim.fastq.gz
-SRR2584866_1.fastq.gz         SRR2589044_2.fastq.gz
-SRR2584866_1.trim.fastq.gz    SRR2589044_2.trim.fastq.gz
-SRR2584866_1un.trim.fastq.gz  SRR2589044_2un.trim.fastq.gz
+NexteraPE-PE.fa               SRR2584866_2.fastq.gz
+SRR2584863_1.fastq.gz         SRR2584866_2.trim.fastq.gz
+SRR2584863_1.trim.fastq.gz    SRR2584866_2un.trim.fastq.gz
+SRR2584863_1un.trim.fastq.gz  SRR2589044_1.fastq.gz
+SRR2584863_2.fastq.gz         SRR2589044_1.trim.fastq.gz
+SRR2584863_2.trim.fastq.gz    SRR2589044_1un.trim.fastq.gz
+SRR2584863_2un.trim.fastq.gz  SRR2589044_2.fastq.gz
+SRR2584866_1.fastq.gz         SRR2589044_2.trim.fastq.gz
+SRR2584866_1.trim.fastq.gz    SRR2589044_2un.trim.fastq.gz
+SRR2584866_1un.trim.fastq.gz
 ```
 
 ::: callout-note

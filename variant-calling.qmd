@@ -34,9 +34,9 @@ The alignment process consists of two steps:
 
 ## Setting up
 
-### Option 1: Copy from shared directory on the HPC
+Make sure you have the terminal open on the remote computer. If Colab has disconnected since the last lesson, run the setup cell in the course notebook again and reopen the terminal.
 
-You should already have all the files from the previous section where we copied all files we need including the reference genome and small dataset to your directory. Now:
+Setup put all the files we need in your `dc_workshop` directory, including the reference genome and a small dataset. Now:
 
 Unzip the reference genome after changing to the proper directory
 
@@ -76,7 +76,7 @@ $ cd ~/dc_workshop/
 $ ls -F data/
 ref_genome/  trimmed_fastq_small/  untrimmed_fastq/
 $ ls -F data/ref_genome/
-ecoli_rel606.fasta*
+ecoli_rel606.fasta
 ```
 
 You will also need to create directories for the results that will be generated as part of this workflow. We can do this in a single line of code, because `mkdir` can accept multiple new directory names as input.
@@ -87,11 +87,6 @@ $ mkdir -p results/sam results/bam results/bcf results/vcf
 
 Our first step is to index the reference genome for use by BWA.
 
-``` bash
-$ source package bwa-0.7.5
-loaded /nbi/software/production/bin/bwa-0.7.5
-```
-
 Indexing allows the aligner to quickly find potential alignment sites for query sequences in a genome, which saves time during alignment. Indexing the reference only has to be run once. The only reason you would want to create a new index is if you are working with a different reference genome or you are using a different tool for alignment.
 
 ``` bash
@@ -101,15 +96,15 @@ $ bwa index data/ref_genome/ecoli_rel606.fasta
 While the index is created, you will see output that looks something like this:
 
 ```bash
-[bwa_index] Pack FASTA... 0.15 sec
+[bwa_index] Pack FASTA... 0.07 sec
 [bwa_index] Construct BWT for the packed sequence...
-[bwa_index] 3.01 seconds elapse.
-[bwa_index] Update BWT... 0.05 sec
-[bwa_index] Pack forward-only FASTA... 0.05 sec
-[bwa_index] Construct SA from BWT and Occ... 0.89 sec
-[main] Version: 0.7.5-r404
-[main] CMD: bwa index data/ref_genome/ecoli_rel606.fasta
-[main] Real time: 4.348 sec; CPU: 4.160 sec
+[bwa_index] 2.02 seconds elapse.
+[bwa_index] Update BWT... 0.07 sec
+[bwa_index] Pack forward-only FASTA... 0.04 sec
+[bwa_index] Construct SA from BWT and Occ... 0.65 sec
+[main] Version: 0.7.8-r455
+[main] CMD: /opt/wrangling/bin/bwa index data/ref_genome/ecoli_rel606.fasta
+[main] Real time: 3.045 sec; CPU: 2.855 sec
 ```
 
 ::: callout-note
@@ -175,9 +170,7 @@ The file begins with a **header**, which is optional. The header is used to desc
 We will convert the SAM file to BAM format using the `samtools` program [@li2009sequence] with the `view` command and tell this command that the input is in SAM format (`-S`) and to output BAM format (`-b`):
 
 ``` bash
-$ source package samtools-1.9
 $ samtools view -S -b results/sam/SRR2584866.aligned.sam > results/bam/SRR2584866.aligned.bam
-[samopen] SAM header is present: 1 sequences.
 ```
 
 ### Sort BAM file by coordinates
@@ -218,11 +211,6 @@ This will give you the following statistics about your sorted bam file:
 ## Variant calling
 
 A variant call is a conclusion that there is a nucleotide difference vs. some reference at a given position in an individual genome or transcriptome, often referred to as a Single Nucleotide Variant (SNV). The call is usually accompanied by an estimate of variant frequency and some measure of confidence. Similar to other steps in this workflow, there are a number of tools available for variant calling. In this workshop we will be using `bcftools`, but there are a few things we need to do before actually calling the variants.
-
-``` bash
-$ source package bcftools-1.9
-loaded /tsl/software/testing/bin/bcftools-1.9
-```
 
 ### Step 1: Calculate the read coverage of positions in the genome
 
@@ -266,7 +254,7 @@ You will see the header (which describes the format), the time and date the file
 ```bash
 ##fileformat=VCFv4.2
 ##FILTER=<ID=PASS,Description="All filters passed">
-##bcftoolsVersion=1.8+htslib-1.8
+##bcftoolsVersion=1.9+htslib-1.9
 ##bcftoolsCommand=mpileup -O b -o results/bcf/SRR2584866_raw.bcf -f data/ref_genome/ecoli_rel606.fasta results/bam/SRR2584866.aligned.sorted.bam
 ##reference=file://data/ref_genome/ecoli_rel606.fasta
 ##contig=<ID=CP000819.1,length=4629812>
@@ -290,7 +278,7 @@ You will see the header (which describes the format), the time and date the file
 ##INFO=<ID=AN,Number=1,Type=Integer,Description="Total number of alleles in called genotypes">
 ##INFO=<ID=DP4,Number=4,Type=Integer,Description="Number of high-quality ref-forward , ref-reverse, alt-forward and alt-reverse bases">
 ##INFO=<ID=MQ,Number=1,Type=Integer,Description="Average mapping quality">
-##bcftools_callVersion=1.8+htslib-1.8
+##bcftools_callVersion=1.9+htslib-1.9
 ##bcftools_callCommand=call --ploidy 1 -m -v -o results/bcf/SRR2584866_variants.vcf results/bcf/SRR2584866_raw.bcf; Date=Tue Oct  9 18:48:10 2018
 ```
 
@@ -357,10 +345,10 @@ Use the `grep` and `wc` commands you have learned to assess how many variants ar
 
 ``` bash
 $ grep -v "#" results/vcf/SRR2584866_final_variants.vcf | wc -l
-765
+766
 ```
 
-There are 765 variants in this file.
+There are 766 variants in this file.
 :::
 
 ## Visualise and assess the alignment
@@ -434,14 +422,22 @@ Then type `g`. In the dialogue box, type `CP000819.1:4377265`. `G` is the varian
 
 [IGV](http://www.broadinstitute.org/igv/) is a stand-alone browser, which has the advantage of being installed locally and providing fast access. Web-based genome browsers, like [Ensembl](http://www.ensembl.org/index.html) or the [UCSC browser](https://genome.ucsc.edu/), are slower, but provide more functionality. They not only allow for more polished and flexible visualisation, but also provide easy access to a wealth of annotations and external data sources. This makes it straightforward to relate your data with information about repeat regions, known genes, epigenetic features or areas of cross-species conservation, to name just a few.
 
-In order to use IGV, we will need to transfer some files to our local machine. We know how to do this with the Windows navigation system. Open a new tab in your terminal window and create a new folder. We will put this folder on our Desktop for demonstration purposes, but in general you should avoid proliferating folders and files on your Desktop and instead organise files within a directory structure like we have been using in our `dc_workshop` directory. Now we will transfer our files to that new local directory.
+In order to use IGV, we will need to transfer some files to our local machine. We will use the course notebook again, as we did for the FastQC reports.
+
+1.  Go back to the notebook and find the section called "3. Download results to your own computer".
+
+2.  Run the cell under "The files for IGV" by clicking its play button.
+
+3.  Your browser downloads a file called `igv_files.zip`. Find it where your browser keeps downloads and unzip it.
+
+The new `igv_files` directory holds the four files IGV needs: the reference genome, the sorted BAM file, the index of the BAM file (ending `.bai`) and the filtered VCF file. Keep them together, because IGV looks for the index beside the BAM file.
 
 Next, we need to open the IGV software. If you have not done so already, you can download IGV from the [Broad Institute's software page](https://www.broadinstitute.org/software/igv/download), double-click the `.zip` file to unzip it, and then drag the program into your Applications folder.
 
 1.  Open IGV.
 
     ::: callout-tip
-    IGV is already installed on your computer and you can find the icon shortcut on your Desktop.
+    On a TSL MSc computer IGV should already be installed, and you can find the icon shortcut on your Desktop. On any other computer, download and install it first from the [Broad Institute's software page](https://www.broadinstitute.org/software/igv/download).
     :::
 
 2.  Load our reference genome file (`ecoli_rel606.fasta`) into IGV using the **"Load Genomes from File..."** option under the **"Genomes"** pull-down menu.

@@ -51,25 +51,31 @@ We are studying a population of *Escherichia coli* (designated Ara-3), which wer
 
 The data are paired-end, so we will download two files for each sample. We will use the [European Nucleotide Archive](https://www.ebi.ac.uk/ena) to get our data. The ENA "provides a comprehensive record of the world's nucleotide sequencing information, covering raw sequencing data, sequence assembly information and functional annotation." The ENA also provides sequencing data in the fastq format, an important format for sequencing reads that we will be learning about today.
 
-### Copy directory containing data on the HPC
+### Get set up on the remote computer
 
-Using the terminal, you can access the remote server using the `ssh` command (use your username)
+As in the Shell Genomics lesson, you will work in a terminal on a remote computer. It is provided by [Google Colab](https://colab.research.google.com/), a free service that lends you a Linux computer for a few hours at a time. You need a Google account to use it. If you would rather not use a personal one, you can sign up with your institutional email address.
 
-``` bash
-$ ssh [username]@hpc.tsl.ac.uk
-```
+This lesson has a notebook of its own, which installs the programs we will use and downloads the data.
 
-Now that you are logged in on the server, we must start an `interactive` session.
+1.  Open the [course notebook](https://colab.research.google.com/github/TeamMacLean/tsl-wrangling-genomics/blob/colab-conversion/colab/wrangling_genomics.ipynb){target="_blank"}. Sign in with your Google account if you are asked to.
 
-``` bash
-$ interactive
-```
+    ![](images/ipynb_in_colab.png){fig-alt="The course notebook open in Google Colab. Below a short introduction is a heading, 1. Run the setup, with a code cell under it, then a heading, 2. Open the terminal, and a heading, 3. Download results to your own computer."}
 
-Copy the directory containing the dataset to your home directory.
+2.  Run the setup cell by clicking its play button. Colab may warn you that the notebook was not written by Google: choose "Run anyway". Setup takes a few minutes and is finished when you see the word `Ready`.
 
-``` bash
-$ cp -r /tsl/data/dc_workshop/ ~
-```
+    ![](images/ready.png){fig-alt="The setup cell after it has run. A green tick is beside the cell, and its output lists five numbered steps followed by the word Ready and a list of the programs and data that were found, including FastQC, Trimmomatic, bwa, samtools and bcftools."}
+
+3.  Click `Terminal` at the bottom left of the Colab window.
+
+    ![](images/terminal.png){fig-alt="The Colab window with a Terminal panel open on the right-hand side, beside the notebook. The panel shows a prompt that starts with the word student, followed by a cursor."}
+
+Setup has already downloaded the data for you, into a directory called `dc_workshop` in your home directory.
+
+::: callout-note
+## Colab computers are temporary
+
+Colab gives you a fresh computer each time you connect, and takes it away if you leave it idle for a while or close the page. If the terminal stops responding, run the setup cell again and reopen the terminal. The course data will be put back, but files you made yourself will be gone.
+:::
 
 Now you can access the directory that now should contain the fastq files.
 
@@ -155,20 +161,28 @@ CCCFFFFFHHHHGJJJJJJJJJHGIJJJIJJJJIJJJJIIIIJJJJJJJJJJJJJIIJJJHHHHHFFFFFEEEEEDDDDD
 This read has more consistent quality at its end than the first read that we looked at, but still has a range of quality scores, most of them high. We will look at variations in position-based quality in just a moment.
 :::
 
-At this point, let's load the relevant tools that are already installed on the server:
-
-``` bash
-$ source package fastqc-0.11.8
-loaded /nbi/software/production/bin/fastqc-0.11.8
-```
-
-One way to validate if the correct software is loaded and ready to work with is to check the software's manual:
+The tools we need were installed on the remote computer by the setup cell. One way to check that a program is installed and ready to work with is to look at its manual:
 
 ``` bash
 $ fastqc -h
-```
 
-![](images/fastqc-help.png)
+            FastQC - A high throughput sequence QC analysis tool
+
+SYNOPSIS
+
+        fastqc seqfile1 seqfile2 .. seqfileN
+
+    fastqc [-o output dir] [--(no)extract] [-f fastq|bam|sam] 
+           [-c contaminant file] seqfile1 .. seqfileN
+
+DESCRIPTION
+
+    FastQC reads a set of sequence files and produces from each one a quality
+    control report consisting of a number of different modules, each one of 
+    which will help to identify a different potential type of problem in your
+    data.
+...
+```
 
 If FastQC is not installed, you will get an error message:
 
@@ -217,15 +231,17 @@ How big are the files? (Hint: Look at the options for the ls command to see how 
 
 ``` bash
 $ ls -l -h
--rwx------ 1 [username] TSL_20 545M Aug 11 11:02 SRR2584863_1.fastq
--rwx------ 1 [username] TSL_20 183M Aug 11 11:03 SRR2584863_2.fastq.gz
--rwx------ 1 [username] TSL_20 309M Aug 11 11:04 SRR2584866_1.fastq.gz
--rwx------ 1 [username] TSL_20 296M Aug 11 11:07 SRR2584866_2.fastq.gz
--rwx------ 1 [username] TSL_20 124M Aug 11 11:00 SRR2589044_1.fastq.gz
--rwx------ 1 [username] TSL_20 128M Aug 11 11:01 SRR2589044_2.fastq.gz
+total 1.6G
+-rw-r--r-- 1 student student  239 Dec  4 13:02 NexteraPE-PE.fa
+-rw-r--r-- 1 student student 545M Dec  4 13:02 SRR2584863_1.fastq
+-rw-r--r-- 1 student student 183M Dec  4 13:02 SRR2584863_2.fastq.gz
+-rw-r--r-- 1 student student 309M Dec  4 13:02 SRR2584866_1.fastq.gz
+-rw-r--r-- 1 student student 296M Dec  4 13:02 SRR2584866_2.fastq.gz
+-rw-r--r-- 1 student student 124M Dec  4 13:02 SRR2589044_1.fastq.gz
+-rw-r--r-- 1 student student 128M Dec  4 13:02 SRR2589044_2.fastq.gz
 ```
 
-There are six FASTQ files ranging from 124M (124MB) to 545M.
+There are six FASTQ files ranging from 124M (124MB) to 545M. The seventh file, `NexteraPE-PE.fa`, is not a FASTQ file. We will use it in the next lesson.
 :::
 
 FastQC can accept multiple file names as input, and on both zipped and unzipped files, so we can use the \*.fastq\* wildcard to run FastQC on all of the FASTQ files in this directory.
@@ -249,7 +265,7 @@ Approx 40% complete for SRR2584863_1.fastq
 Approx 45% complete for SRR2584863_1.fastq
 ```
 
-In total, it should take about five minutes for FastQC to run on all six of our FASTQ files. When the analysis completes, your prompt will return. So your screen will look something like this:
+In total, it should take about three minutes for FastQC to run on all six of our FASTQ files. When the analysis completes, your prompt will return. So your screen will look something like this:
 
 ```bash
 Approx 80% complete for SRR2589044_2.fastq.gz
@@ -264,12 +280,13 @@ The FastQC program has created several new files within our `data/untrimmed_fast
 
 ``` bash
 $ ls
-SRR2584863_1.fastq        SRR2584866_1_fastqc.html  SRR2589044_1_fastqc.html
-SRR2584863_1_fastqc.html  SRR2584866_1_fastqc.zip   SRR2589044_1_fastqc.zip
-SRR2584863_1_fastqc.zip   SRR2584866_1.fastq.gz     SRR2589044_1.fastq.gz
-SRR2584863_2_fastqc.html  SRR2584866_2_fastqc.html  SRR2589044_2_fastqc.html
-SRR2584863_2_fastqc.zip   SRR2584866_2_fastqc.zip   SRR2589044_2_fastqc.zip
-SRR2584863_2.fastq.gz     SRR2584866_2.fastq.gz     SRR2589044_2.fastq.gz
+NexteraPE-PE.fa           SRR2584866_1.fastq.gz     SRR2589044_1_fastqc.html
+SRR2584863_1.fastq        SRR2584866_1_fastqc.html  SRR2589044_1_fastqc.zip
+SRR2584863_1_fastqc.html  SRR2584866_1_fastqc.zip   SRR2589044_2.fastq.gz
+SRR2584863_1_fastqc.zip   SRR2584866_2.fastq.gz     SRR2589044_2_fastqc.html
+SRR2584863_2.fastq.gz     SRR2584866_2_fastqc.html  SRR2589044_2_fastqc.zip
+SRR2584863_2_fastqc.html  SRR2584866_2_fastqc.zip
+SRR2584863_2_fastqc.zip   SRR2589044_1.fastq.gz
 ```
 
 For each input FASTQ file, FastQC has created a `.zip` file and a
@@ -290,8 +307,6 @@ Now we can navigate into this results directory and do some closer inspection of
 $ cd ~/dc_workshop/results/fastqc_untrimmed_reads/
 ```
 
-![](images/fastqc-output.png)
-
 ### Viewing the FastQC results
 
 If we were working on our local computers, we would be able to look at each of these HTML files by opening them in a web browser.
@@ -300,18 +315,17 @@ However, these files are currently sitting on our remote server, where our local
 
 So the easiest way to look at these webpage summary reports will be to transfer them to our local computers (i.e. your laptop).
 
-To transfer a file from a remote server to our own machines, we will simply use the Windows navigation system. 
+To transfer the reports from the remote computer to our own machines, we will use the course notebook.
 
+1.  Go back to the notebook and find the section called "3. Download results to your own computer".
 
-  1. From the Start Menu, select Run, then type  `\\tsl-hpc-data\HPC-Home` 
-  2. You may need to toggle `Use different credentials` on or off
-  
-A window with the directory showing the files in should pop up
+2.  Run the cell under "Your FastQC reports" by clicking its play button.
 
+    ![](images/download_cells.png){fig-alt="Section 3 of the course notebook, Download results to your own computer. It has two code cells, one under the heading Your FastQC reports and one under the heading The files for IGV."}
 
-![](images/transfer-results-to-local.png)
+3.  Your browser downloads a file called `fastqc_reports.zip`. Find it where your browser keeps downloads and unzip it. On most computers you can do this by double-clicking or right-clicking the file.
 
-Now we can go to our new directory and open the 6 HTML files.
+Now we can go to the new `fastqc_reports` directory and open the 6 HTML files.
 
 Depending on your system, you should be able to select and open them all at once via a right click menu in your file browser.
 
@@ -353,7 +367,7 @@ We have now looked at quite a few "Per base sequence quality" FastQC graphs, but
 
 ### Working with the FastQC text output
 
-Now that we have looked at our HTML reports to get a feel for the data, let's look more closely at the other output files. Go back to the tab in your terminal program that is connected to your interactive session on the server and make sure you are in our results subdirectory.
+Now that we have looked at our HTML reports to get a feel for the data, let's look more closely at the other output files. Go back to the terminal in Colab and make sure you are in our results subdirectory.
 
 ``` bash
 $ cd ~/dc_workshop/results/fastqc_untrimmed_reads/
@@ -419,8 +433,6 @@ Archive:  SRR2589044_2_fastqc.zip
   inflating: SRR2589044_2_fastqc/fastqc.fo
 ```
 
-![](images/unzip-fastqc-output-file.png)
-
 The `unzip` program is decompressing the `.zip` files and creating a new directory (with subdirectories) for each of our samples, to store all of the different output that is produced by FastQC. There
 
 are a lot of files here. The one we are going to focus on is the `summary.txt` file.
@@ -474,8 +486,6 @@ WARN    Adapter Content SRR2584863_1.fastq
 ```
 
 The summary file gives us a list of tests that FastQC ran, and tells us whether this sample passed, failed, or is borderline (`WARN`). Remember, to quit from `less` you must type `q`.
-
-![](images/cat-fastqc-summary.png)
 
 ## Documenting your work
 

@@ -68,6 +68,10 @@ Within the Bash shell you can create variables at any time (as we did above, and
 
 In this lesson, we will use two shell scripts to automate the variant calling analysis: one for FastQC analysis (including creating our summary file), and a second for the remaining variant calling. To write a script to run our FastQC analysis, we will take each of the commands we entered to run FastQC and process the output files and put them into a single file with a `.sh` extension. The `.sh` is not essential, but serves as a reminder to ourselves and to the computer that this is a shell script.
 
+::: callout-important
+Make sure you have the terminal open on the remote computer. If Colab has disconnected since the last lesson, run the setup cell in the course notebook again and reopen the terminal. On a fresh computer you will also need to unzip the reference genome again before you run the variant calling script, with `gunzip ~/dc_workshop/data/ref_genome/ecoli_rel606.fasta.gz`.
+:::
+
 ## Analysing quality with FastQC
 
 We will use the command `touch` to create a new file where we will write our shell script. We will create this script in a new directory called `scripts/`. Previously, we used `nano` to create and open a new file. The command `touch` allows us to create a new file without opening that file.
@@ -90,14 +94,11 @@ $ nano read_qc.sh
 Enter the following pieces of code into your shell script using `nano`, not into your terminal prompt (with `$`).
 :::
 
-Our first line will ensure that our script will exit if an error occurs, and is a good idea to include at the beginning of your scripts. The second line will move us into the `untrimmed_fastq/` directory when we run our script. Then we load the software needed.
+Our first line will ensure that our script will exit if an error occurs, and is a good idea to include at the beginning of your scripts. The second line will move us into the `untrimmed_fastq/` directory when we run our script.
 
 ``` bash
 set -e
 cd ~/dc_workshop/data/untrimmed_fastq/
-
-source package fastqc-0.11.8
-source package trimmomatic-0.39
 ```
 
 These next two lines will give us a status message to tell us that we are currently running FastQC, then will run FastQC on all of the files in our current directory with a `.fastq` extension.
@@ -153,9 +154,6 @@ Your full shell script should now look like this:
 ``` bash
 set -e
 cd ~/dc_workshop/data/untrimmed_fastq/
-
-source package fastqc-0.11.8
-source package trimmomatic-0.39
 
 echo "Running FastQC ..."
 fastqc *.fastq*
@@ -245,10 +243,6 @@ The script should look like this:
 ``` bash
 set -e
 cd ~/dc_workshop/results
-
-source package bwa-0.7.5
-source package samtools-1.9
-source package bcftools-1.9
 
 genome=~/dc_workshop/data/ref_genome/ecoli_rel606.fasta
 
@@ -403,8 +397,6 @@ $ bash run_variant_calling.sh
 ## Exercise
 
 The samples we just performed variant calling on are part of the long-term evolution experiment introduced at the beginning of our variant calling workflow. From the metadata table, we know that SRR2589044 was from generation 5000, SRR2584863 was from generation 15000, and SRR2584866 was from generation 50000. How did the number of mutations per sample change over time? Examine the metadata table. What is one reason the number of mutations may have changed the way they did?
-
-Hint: You can find a copy of the output files for the subsampled trimmed FASTQ file variant calling in the `~/.solutions/wrangling-solutions/variant_calling_auto/` directory.
 :::
 
 ::: {.callout-caution collapse="true" icon="false"}
@@ -418,13 +410,13 @@ $ for infile in ~/dc_workshop/results/vcf/*_final_variants.vcf
 > done
 ```
 
-For SRR2589044 from generation 5000 there were 10 mutations, for SRR2584863 from generation 15000 there were 25 mutations, and SRR2584866 from generation 766 mutations. In the last generation, a hypermutable phenotype had evolved, causing this strain to have more mutations.
+For SRR2589044 from generation 5000 there were 10 mutations, for SRR2584863 from generation 15000 there were 25 mutations, and for SRR2584866 from generation 50000 there were 766 mutations. In the last generation, a hypermutable phenotype had evolved, causing this strain to have more mutations.
 :::
 
 ::: {.callout-caution icon="false"}
 ## Bonus exercise
 
-If you have time after completing the previous exercise, use run_variant_calling.sh to run the variant calling pipeline on the full-sized trimmed FASTQ files. You should have a copy of these already in \~/dc_workshop/data/trimmed_fastq, but if you do not, there is a copy in \~/.solutions/wrangling-solutions/trimmed_fastq. Does the number of variants change per sample?
+If you have time after completing the previous exercise, use run_variant_calling.sh to run the variant calling pipeline on the full-sized trimmed FASTQ files. You should have a copy of these already in \~/dc_workshop/data/trimmed_fastq. Does the number of variants change per sample?
 :::
 
 ## Summary
