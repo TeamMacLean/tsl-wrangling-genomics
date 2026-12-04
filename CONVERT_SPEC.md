@@ -27,14 +27,17 @@ Done on 2026-12-04:
 - The spec and `CLAUDE.md` were checked against the repo, and against `colab/`, the workflows
   and `CLAUDE.md` in shell genomics. Shell genomics' own `CONVERT_SPEC.md` has **not** yet been
   read in full; read it before designing the setup script.
-- The maintainer took decisions 20–23 (section 2) and confirmed that section 10 is the order
-  of work.
+- The maintainer took decisions 20–27 (section 2), which settle questions 13–16 apart from
+  the six unused images, and confirmed that section 10 is the order of work.
 - Corrections from the review went into section 6; two new questions, 18 and 19, into
   section 7.
 
 **Next, in order:**
 
-1. Settle questions 13–16 with the maintainer (section 10, step 2). They need no trial.
+1. Section 10, step 3, **when the maintainer asks for it to be built**: in `_quarto.yml` drop
+   the PDF format and the chatbot link (decisions 20 and 25); remove the leftovers in decision
+   27; add the render and publish workflows; update the layout table in `CLAUDE.md`. Then ask
+   for a push so the render check can run, which also confirms decision 26.
 2. Then carry on down section 10. Section 10 is the authoritative order: the publishing
    workflows and a minimal trial script are built before questions 3–6, 18 and 19 are settled,
    because question 5 needs the trial.
@@ -118,6 +121,19 @@ Taken on 2026-12-04 in this repo's first session:
     (decision 19, question 16).
 23. **Section 10 is the order of work**, and this spec and `CLAUDE.md` are committed on
     `colab-conversion`, not on `main`.
+24. **This repo's `setup.sh` repeats the base steps** (create `student`, install `nano`, `less`
+    and the manual pages, set the terminal login). It does not fetch shell genomics' script, so
+    a change there cannot break this course. Settles question 13.
+25. **The PDF format is dropped**; the book is HTML only, as in shell genomics. Settles
+    question 14.
+26. **The book renders with Quarto alone, no R.** R was a holdover from first writing the book
+    in RStudio. Still to be confirmed by the first CI render, since R is installed on the
+    machine used so far. Settles question 15.
+27. **Remove `renv/`, `renv.lock`, `.Rprofile`, `variant-calling.ipynb` and `cover.png`.** The
+    notebook is thought to be a mistaken render of the chapter; `cover.png` was a marker graphic
+    for a PDF long gone. No `.qmd`, `_quarto.yml` or `README.md` refers to any of them (checked
+    2026-12-04). The `.Rproj` file stays, as in shell genomics. The six unused images are not
+    covered by this decision. Settles question 16 except for the images.
 
 ## 3. Design principles
 
@@ -332,7 +348,8 @@ would settle it.
 
 ## 7. Open questions
 
-For the maintainer. Numbers 1, 2 and 7–12 were settled during the shell genomics conversion and
+For the maintainer. Numbers 13–15 and most of 16 were settled on 2026-12-04 in this repo.
+Numbers 1, 2 and 7–12 were settled during the shell genomics conversion and
 are now decisions; the numbering is kept so old references still work.
 
 3. **Loss of work across sessions** (decision 12). Accept it here too? If the course runs over
@@ -349,17 +366,12 @@ are now decisions; the numbering is kept so old references still work.
 6. **Tool versions.** Match the HPC versions the lesson shows (bwa 0.7.5 and samtools 1.9 are
    old, and may not be installable from bioconda alongside the others) or use current ones and
    update the example output.
-13. **How wrangling's setup shares the base steps with shell genomics.** Either this repo's
-    `setup.sh` repeats them (self-contained, matches decision 10, some duplicated code), or it
-    fetches and runs shell genomics' `setup.sh` first (no duplication, but a change there can
-    break this course). Suggested: repeat them.
-14. **PDF output.** Dropped in shell genomics. Drop it here too?
-15. **Rendering without R.** No chapter executes code, so the Quarto-only workflow should do.
-    Confirm, after a trial render without R.
-16. **Leftovers to remove**: `renv/`, `renv.lock`, `.Rprofile`, `variant-calling.ipynb`,
-    `cover.png`, and the HPC and Windows-drive images. Shell genomics kept its `.Rproj` file.
-    Check each is unused, then confirm the list. The six images no chapter uses are listed
-    under "Images" in section 6.
+13. Settled 2026-12-04: decision 24.
+14. Settled 2026-12-04: decision 25.
+15. Settled 2026-12-04: decision 26. The first CI render is the confirmation.
+16. Settled 2026-12-04 for the files: decision 27. **Still open: the six images no chapter
+    uses**, listed under "Images" in section 6. Remove them now, or at the review of leftovers
+    when the lesson text is edited (decision 22)?
 17. **Switch-over timing.** When the converted course replaces the delivered one.
 18. **How the CI check gets the data** (raised 2026-12-04). Shell genomics keeps its 104 KB of
     data in the repo, so its check is quick and self-contained. Here setup fetches about
@@ -403,7 +415,7 @@ To be settled by trials on a free Colab machine, run by the maintainer. Move row
 ## 10. Order of work
 
 1. Create the conversion branch, `colab-conversion`. Everything below happens there.
-2. Settle questions 13–16 with the maintainer. They need no trial.
+2. Settle questions 13–16 with the maintainer. They need no trial. Done 2026-12-04.
 3. Publishing: adjust `_quarto.yml` as decided, add the render and publish workflows, push when
    the maintainer says, and confirm the render check passes.
 4. Draft a minimal setup script and notebook that installs the tools and fetches the full-size
