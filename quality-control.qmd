@@ -57,7 +57,7 @@ As in the Shell Genomics lesson, you will work in a terminal on a remote compute
 
 This lesson has a notebook of its own, which installs the programs we will use and downloads the data.
 
-1.  Open the [course notebook](https://colab.research.google.com/github/TeamMacLean/tsl-wrangling-genomics/blob/colab-conversion/colab/wrangling_genomics.ipynb){target="_blank"}. Sign in with your Google account if you are asked to.
+1.  Open the [course notebook](https://colab.research.google.com/github/TeamMacLean/tsl-wrangling-genomics/blob/main/colab/wrangling_genomics.ipynb){target="_blank"}. Sign in with your Google account if you are asked to.
 
     ![](images/ipynb_in_colab.png){fig-alt="The course notebook open in Google Colab. Below a short introduction is a heading, 1. Run the setup, with a code cell under it, then a heading, 2. Open the terminal, and a heading, 3. Download results to your own computer."}
 

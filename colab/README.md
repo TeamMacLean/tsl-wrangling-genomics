@@ -14,13 +14,14 @@ Colab's terminal, as they did in the shell genomics course.
 | `tests/check-download-cells.py` | Runs the notebook's two download cells with a stand-in for Colab's download, and checks what is in each zip file |
 
 Open the notebook in Colab:
-<https://colab.research.google.com/github/TeamMacLean/tsl-wrangling-genomics/blob/colab-conversion/colab/wrangling_genomics.ipynb>
+<https://colab.research.google.com/github/TeamMacLean/tsl-wrangling-genomics/blob/main/colab/wrangling_genomics.ipynb>
 
 ## The branch name appears in three places
 
-The branch name, `colab-conversion`, is in the link above and in the two code cells of the notebook
-that run `setup.sh` (the setup cell and the reset cell).
-At switch-over all three change to `main`, as does the notebook link in the book once there is one.
+The branch name, `main`, is in the link above, in the two code cells of the notebook that run
+`setup.sh` (the setup cell and the reset cell), and in the notebook link in `quality-control.qmd`.
+To trial a change from another branch, change the first three to that branch's name, and change
+them back before merging.
 
 ## Testing
 
