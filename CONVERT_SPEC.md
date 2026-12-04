@@ -524,9 +524,15 @@ To be settled by trials on a free Colab machine, run by the maintainer. Move row
 ### Verified by the maintainer's Colab trial, 2026-12-04 (first part)
 
 Run from `colab-conversion` with `colab/wrangling_genomics.ipynb`, data from the `data-v1`
-release. The setup cell's own output has not been reported yet, so the setup timings are
-still unknown.
+release.
 
+- **Setup took 119 seconds on a fresh machine**: 40 for `nano`, `less`, `unzip` and the manual
+  pages, 57 for the tools, 20 for all the data (each read file took 1 to 4 seconds from the
+  release), 1 for the rest.
+- All the tools start and report the versions in decision 28, when asked as `student` in a
+  login shell: FastQC v0.11.8, Trimmomatic 0.39, bwa 0.7.8-r455, samtools 1.9, bcftools 1.9;
+  `vcfutils.pl` is at `/usr/local/bin/vcfutils.pl`. Whether bwa, samtools and bcftools do
+  real work correctly is step 7 of the trial, still to come.
 - Setup works end to end: the terminal logs in as `student`, `which fastqc` gives
   `/usr/local/bin/fastqc` (the launcher), and FastQC runs.
 - Colab's image is **Ubuntu 24.04.5 LTS**, not 22.04. The CI check should use `ubuntu:24.04`.
