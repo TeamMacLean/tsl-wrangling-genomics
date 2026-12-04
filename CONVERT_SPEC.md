@@ -1,6 +1,6 @@
 # Conversion spec: moving wrangling genomics off the HPC
 
-Status: publishing workflows built and passing on the branch (2026-12-04); no Colab work yet. Shell genomics, the course taught just before this one, was converted and
+Status: publishing workflows passing on the branch; trial setup script and notebook built, awaiting the maintainer's Colab trial (2026-12-04). Shell genomics, the course taught just before this one, was converted and
 went live on 2026-12-04; this spec carries over everything that conversion decided and learned.
 Written 2026-12-04 by the shell genomics session, for `TeamMacLean/tsl-wrangling-genomics`.
 
@@ -35,6 +35,29 @@ Done on 2026-12-04:
   docs` stays until switch-over); the files in decision 27 and the six unused images were
   removed (the maintainer gave the go-ahead for the images too); `render.yml` and `publish.yml`
   were copied unchanged from shell genomics.
+- Built for the trial (decision 29): `colab/setup.sh`, `colab/wrangling_genomics.ipynb`,
+  `colab/environment.yml`, `colab/wrangling-linux-64.lock`, `colab/make-lock.sh` and
+  `colab/README.md`. Four things differ from what decision 29 said or left open:
+  - **The tools get launchers in `/usr/local/bin`, not a line in `/etc/profile.d/`.** The
+    old samtools pulls in an old `curl`, Python 3.8 and ncurses 6.1; putting the tools'
+    directory on `student`'s path would have put those ahead of the system's in the terminal.
+    Each launcher puts that directory first for the one program only.
+  - **`environment.yml` also asks for `python>=3.8`.** Without it the solver chose Python 1.6,
+    which would not run Trimmomatic's launcher. With it: Python 3.8.5, OpenJDK 11.0.8,
+    87 packages.
+  - **`NexteraPE-PE.fa` comes from the Trimmomatic repository at tag `v0.39`**, not `main`
+    (the two differ), so its checksum cannot change under us. Setup also installs `unzip`.
+  - Re-running setup follows the rule suggested in question 19 (each data folder left alone
+    if it exists), provisionally.
+- Tested locally on 2026-12-04, not as root: the data step of `setup.sh`. A first run stopped
+  when ENA refused a file; a second kept the file that had arrived and fetched the rest, all
+  checksums matching, in 235 seconds; a third left all three folders alone. **Not tested
+  anywhere:** the program install, the user, the tool install and the launchers, which need
+  root on Linux. The Colab trial is their first run.
+- Raised by the maintainer, not yet decided: host copies of the data ourselves so setup does
+  not depend on ENA. This session's suggestion is a GitHub release on this repo holding all
+  nine files, byte-for-byte, so the checksums in `setup.sh` stay as they are; not Google Drive,
+  which throttles popular files. It would also largely answer question 18.
 - A local `quarto render --output-dir _book` with R hidden from Quarto (`QUARTO_R` pointed at
   a path that does not exist) succeeded for all seven chapters.
 - Fixed on the maintainer's say-so: in `quality-control.qmd`, `@andrews2010fastqcto` was
@@ -43,14 +66,40 @@ Done on 2026-12-04:
 
 **Next, in order:**
 
-1. Section 10, step 4: build the minimal setup script and notebook for the timing trial
-   (decisions 28 and 29) **when the maintainer asks for it**; the design is agreed. The pattern for the tool install
-   is `danmaclean/databases_colab` (`setup.sh`, `make-lock.sh`, the lock file); the pattern for
-   everything else is shell genomics' `colab/setup.sh`. Both were read on 2026-12-04, as was
-   shell genomics' `CONVERT_SPEC.md`.
-2. Then carry on down section 10. Section 10 is the authoritative order: the publishing
-   workflows and a minimal trial script are built before questions 3–6, 18 and 19 are settled,
-   because question 5 needs the trial.
+1. The maintainer runs the timing trial below and reports back. Record the results in
+   section 8, then settle questions 3, 4, 5, 18 and 19 (section 10, step 5).
+2. Then carry on down section 10 from step 6.
+
+**The timing trial** (for the maintainer; needs the branch pushed):
+
+1. Open this link in a new browser tab:
+   <https://colab.research.google.com/github/TeamMacLean/tsl-wrangling-genomics/blob/colab-conversion/colab/wrangling_genomics.ipynb>
+2. Run the setup cell. Report everything it prints, from `[1/5]` to the end: the step times,
+   the six download times, the `Ready:` list and the total.
+3. Open the terminal and run these, reporting the output:
+   `head -2 /etc/os-release`, `nproc`, `free -g`, `df -h /home`, `which fastqc java python`
+4. `cd ~/dc_workshop/data/untrimmed_fastq`, then `time fastqc *.fastq*` (the lesson says about
+   five minutes on the HPC). Report the three `time` lines and any error.
+5. Copy and run the Trimmomatic command from the "Running Trimmomatic" section of the trimming
+   chapter with `time ` in front (about two minutes on the HPC). Report the last few lines and
+   the `time` lines.
+6. `unzip -l SRR2589044_1_fastqc.zip | head -5`: does `unzip` work?
+7. Variant calling on the small data, to check the old tools run:
+
+   ```
+   cd ~/dc_workshop && gunzip data/ref_genome/ecoli_rel606.fasta.gz
+   bwa index data/ref_genome/ecoli_rel606.fasta
+   time bwa mem data/ref_genome/ecoli_rel606.fasta data/trimmed_fastq_small/SRR2584866_1.trim.sub.fastq data/trimmed_fastq_small/SRR2584866_2.trim.sub.fastq > t.sam
+   samtools view -S -b t.sam | samtools sort -o t.bam - && samtools index t.bam
+   bcftools mpileup -O b -o t.bcf -f data/ref_genome/ecoli_rel606.fasta t.bam
+   bcftools call --ploidy 1 -m -v -o t.vcf t.bcf && vcfutils.pl varFilter t.vcf | grep -vc '^#'
+   ```
+
+   Report any error, the `bwa mem` time and the final number.
+8. `samtools tview t.bam data/ref_genome/ecoli_rel606.fasta`: does it draw properly? Do the
+   arrow keys, `g` and `q` work?
+9. `ls -lh t.bam t.bam.bai t.vcf data/ref_genome/ecoli_rel606.fasta`, for the size of the IGV
+   download.
 
 Explore, agree, then build: when the maintainer chooses an approach, that settles a design
 question. It is not a request to implement.
@@ -449,7 +498,7 @@ To be settled by trials on a free Colab machine, run by the maintainer. Move row
 | FastQC, Trimmomatic, bwa, samtools and bcftools install from bioconda with micromamba in a reasonable time | Untested | The whole setup; question 6 |
 | The tools are on `student`'s path after `su - student` | Untested; needs `/etc/profile.d/` or similar | Every chapter |
 | FastQC and Trimmomatic (both Java) run within the free tier's memory and at tolerable speed | Untested | Question 5 |
-| 1.27 GB of reads fetches from ENA in tolerable time from Colab, over `http://` or `ftp://` | Untested from Colab | Question 5 |
+| 1.27 GB of reads fetches from ENA in tolerable time from Colab, over `http://` | Untested from Colab. From the maintainer's Mac on 2026-12-04: about 2.5 MB a second (129 MB in 51 seconds); one request in a run of two was refused with "403 Forbidden" and worked when repeated, so `setup.sh` retries and a re-run keeps files that have arrived; `ftp://` timed out on three files of three | Question 5. ENA's reliability bears on it as much as its speed: thirty students starting at once is thirty times the requests |
 | `samtools tview` displays correctly in the Colab terminal | Untested | `variant-calling.qmd` |
 | `unzip` is present for `student` | Untested | `quality-control.qmd` |
 | Size of the four IGV files | Unmeasured; expected small, as they come from subsampled reads | Download step |
@@ -474,7 +523,7 @@ To be settled by trials on a free Colab machine, run by the maintainer. Move row
    the maintainer says, and confirm the render check passes. Done 2026-12-04.
 4. Draft a minimal setup script and notebook that installs the tools and fetches the full-size
    data, so the maintainer can run the timing trial for questions 5 and 6. Record the results
-   in section 8.
+   in section 8. Built 2026-12-04; trial to do.
 5. Settle questions 3–6, 18 and 19 in the light of the trial.
 6. Finish the setup script, the notebook (including the IGV and FastQC download cells), the CI
    check and a lesson walkthrough test.

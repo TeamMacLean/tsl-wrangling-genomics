@@ -1,0 +1,16 @@
+# The tools the lesson uses. The versions are the nearest bioconda has to the
+# ones the course used on the HPC (CONVERT_SPEC.md, decision 28).
+# After changing this file, run make-lock.sh and commit the new lock file.
+name: wrangling
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - fastqc=0.11.8
+  - trimmomatic=0.39
+  - bwa=0.7.8
+  - samtools=1.9
+  - bcftools=1.9
+  # Trimmomatic's launcher is a Python script. Without this line the solver
+  # picks Python 1.6, the only one it thinks fits samtools 1.9's old libraries.
+  - python>=3.8

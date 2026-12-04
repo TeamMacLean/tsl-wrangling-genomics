@@ -56,8 +56,7 @@ The sibling course, shell genomics, has already been converted the same way and 
 
 ## Repository layout
 
-On the `colab-conversion` branch, as of 2026-12-04. The conversion will add `colab/`; update this
-table when it does. (`main` also still has `renv/`, `renv.lock`, `.Rprofile`, `cover.png`,
+On the `colab-conversion` branch, as of 2026-12-04. Update this table as the conversion goes on. (`main` also still has `renv/`, `renv.lock`, `.Rprofile`, `cover.png`,
 `variant-calling.ipynb` and six unused images, all removed on the branch.)
 
 | Path | What it is |
@@ -65,6 +64,7 @@ table when it does. (`main` also still has `renv/`, `renv.lock`, `.Rprofile`, `c
 | `_quarto.yml` | Book config: chapters and theme. HTML only. Still has `output-dir: docs`, which goes at switch-over |
 | `index.qmd`, `intro.qmd`, `quality-control.qmd`, `trimming.qmd`, `variant-calling.qmd`, `automation.qmd`, `references.qmd` | The chapters, in book order |
 | `.github/workflows/` | `render.yml` (render check on pull requests and non-main pushes) and `publish.yml` (render and publish to `gh-pages` on push to `main`). Copied from shell genomics |
+| `colab/` | The Colab notebook, `setup.sh`, and the tool list with its lock file. A trial version so far; see `colab/README.md` |
 | `images/` | Screenshots: FastQC output, the IGV walkthrough, and some of the HPC terminal and the mapped Windows drive that chapters still use (see "Images" in section 6 of the spec) |
 | `docs/` | The rendered site, committed to git and served by GitHub Pages until switch-over |
 | `wrangling-genomics.Rproj` | The RStudio project file. Kept, as in shell genomics |
