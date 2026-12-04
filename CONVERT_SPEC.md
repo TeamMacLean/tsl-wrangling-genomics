@@ -1,6 +1,6 @@
 # Conversion spec: moving wrangling genomics off the HPC
 
-Status: setup script, notebook, CI check and walkthrough built and passing in CI (2026-12-04); next is the maintainer's full Colab trial, then the lesson text. Shell genomics, the course taught just before this one, was converted and
+Status: setup script, notebook, CI check and walkthrough built and passing in CI (2026-12-04); the full Colab trial passed too; next is the lesson text. Shell genomics, the course taught just before this one, was converted and
 went live on 2026-12-04; this spec carries over everything that conversion decided and learned.
 Written 2026-12-04 by the shell genomics session, for `TeamMacLean/tsl-wrangling-genomics`.
 
@@ -65,10 +65,7 @@ Done on 2026-12-04:
 
 **Next, in order:**
 
-1. Section 10, step 7: the maintainer's full Colab trial. What only Colab can show: that the
-   two download cells start a browser download (`google.colab.files.download` is recalled,
-   not tested), that the reset cell works, and that setup re-run on a used machine leaves
-   work alone.
+1. Section 10, step 7 is done: the full Colab trial passed on 2026-12-04 (section 8).
 2. Section 10, step 8: the lesson text. Agree the approach with the maintainer first. The
    source for example output is the walkthrough's transcript: `gh run view <run> --log -R
    TeamMacLean/tsl-wrangling-genomics`, step "Walk through the lesson's commands as the
@@ -531,7 +528,6 @@ To be settled by trials on a free Colab machine, run by the maintainer. Move row
 
 | Assumption | Source | Why it matters |
 |---|---|---|
-| A notebook cell can zip files from `/home/student` and trigger a browser download (`google.colab.files.download`) | Recalled | IGV and FastQC downloads |
 | Free-tier limits: about 12 GB RAM, about 100 GB disk, 90-minute idle timeout, 12-hour maximum | Third-party pages; Google does not publish limits | Session planning; question 3 |
 | The public data matches the HPC copy | Matches for SRR2589044, by Trimmomatic's read counts (2026-12-04). The other two samples and the small reads are unchecked | Example output |
 
@@ -577,6 +573,19 @@ release.
 Not covered by this trial: the download cells (not built yet), the Trimmomatic loop, the
 automation chapter's scripts, a re-run of setup on Colab, and a disconnect.
 
+### Verified by the maintainer's full Colab trial, 2026-12-04
+
+Run from `colab-conversion` after the CI check passed. The maintainer reports all as expected:
+
+- Setup ran; the lesson's commands and `run_variant_calling.sh` ran.
+- Both download cells start a browser download, with no prompt about allowing downloads.
+  Both zip files hold real files with proper contents. So `google.colab.files.download`
+  works as recalled.
+- Re-running the setup cell left work alone; the reset cell behaved as decided.
+
+Not reported in detail, so not recorded as checked: what the FastQC cell prints when run
+before there are reports, and loading the four files into IGV.
+
 ## 9. Out of scope
 
 - Any change to what the course teaches beyond what the platform forces.
@@ -597,7 +606,7 @@ automation chapter's scripts, a re-run of setup on Colab, and a disconnect.
 5. Settle questions 3–6, 18 and 19 in the light of the trial.
 6. Finish the setup script, the notebook (including the IGV and FastQC download cells), the CI
    check and a lesson walkthrough test. Done 2026-12-04.
-7. Maintainer runs a full Colab trial. Record results.
+7. Maintainer runs a full Colab trial. Record results. Done 2026-12-04.
 8. Edit the lesson text to match, using real output from the walkthrough and the trial. The
    maintainer supplies screenshots.
 9. Switch-over, in the sequence in section 5, when the maintainer decides.
