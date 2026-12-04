@@ -38,10 +38,9 @@ Done on 2026-12-04:
   were copied unchanged from shell genomics.
 - A local `quarto render --output-dir _book` with R hidden from Quarto (`QUARTO_R` pointed at
   a path that does not exist) succeeded for all seven chapters.
-- Noticed, not fixed: the render warns `citation andrews2010fastqcto not found`. In
-  `quality-control.qmd`, line 185, `@andrews2010fastqcto` is missing a space before "to", so
-  the FastQC citation does not appear. It is the same on the live site. For the maintainer to
-  decide.
+- Fixed on the maintainer's say-so: in `quality-control.qmd`, `@andrews2010fastqcto` was
+  missing a space before "to", so the FastQC citation did not appear and the render warned
+  about it.
 
 **Next, in order:**
 
