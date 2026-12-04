@@ -1,8 +1,9 @@
 # Conversion spec: moving wrangling genomics off the HPC
 
-Status: setup script, notebook, CI check and walkthrough built and passing in CI (2026-12-04); switch-over under way on 2026-12-04: `main` holds the converted course and `gh-pages` is built; waiting for the maintainer to change the Pages source. Shell genomics, the course taught just before this one, was converted and
-went live on 2026-12-04; this spec carries over everything that conversion decided and learned.
-Written 2026-12-04 by the shell genomics session, for `TeamMacLean/tsl-wrangling-genomics`.
+Status: converted. The Colab version replaced the delivered one on `main` and on the live
+site on 2026-12-04. Shell genomics, the course taught just before this one, was converted and
+went live the same day; this spec carries over everything that conversion decided and learned.
+First written 2026-12-04 by the shell genomics session, then kept by this repo's session.
 
 This spec stands alone. The shell genomics repo has its own `CONVERT_SPEC.md`, which is the full
 record of that conversion; it is finished and no longer needs to be kept in step with this one.
@@ -11,7 +12,7 @@ Section and decision numbers here match it, so cross-references still work.
 | Repo | Course | State |
 |---|---|---|
 | `TeamMacLean/tsl-shell-genomics` | Shell genomics (taught first) | Converted, live since 2026-12-04 |
-| `TeamMacLean/tsl-wrangling-genomics` | Wrangling genomics (taught second) | **This repo.** Not started |
+| `TeamMacLean/tsl-wrangling-genomics` | Wrangling genomics (taught second) | **This repo.** Converted, live since 2026-12-04 |
 
 A session works only in its own repo. Read the shell genomics repo freely; do not edit it.
 
@@ -79,16 +80,20 @@ Done and checked on 2026-12-04:
    notebook are reachable at their `main` addresses; the live site still serves the
    delivered book from `main:/docs`.
 
-**Next, in order:**
+6. The maintainer changed the Pages source to `gh-pages`. Checked: the live site serves the
+   converted quality control chapter, with the notebook link on `main` and the four Colab
+   screenshots.
+7. `docs/` deleted from git; `output-dir: docs` removed from `_quarto.yml`, so a local
+   `quarto render` writes to `_book/`; `CLAUDE.md` rewritten to describe the repo as it now
+   is.
 
-6. **The maintainer** changes Settings → Pages to branch `gh-pages`, folder `/ (root)`.
-7. Check the live site. Then, in one commit pushed to `main`: delete `docs/` from git, remove
-   `output-dir: docs` from `_quarto.yml`, and rewrite `CLAUDE.md` to describe the repo as it
-   then is. `gh-pages` currently also holds a stale `Wrangling-genomics.pdf`, copied from
-   the old `docs/`; check it is gone after that push republishes.
+**The conversion is complete apart from two closing steps:**
+
 8. **The maintainer** runs the notebook once from the link on the live site.
-9. Delete the `colab-conversion` branch, locally and on GitHub. From step 5 onwards every
-   push to `main` republishes the live site.
+9. Delete the `colab-conversion` branch, locally and on GitHub, once `main` holds everything
+   on it.
+
+From now on every push to `main` republishes the live site.
 
 Lesson text edited on 2026-12-04 (section 10, step 8; decision 36):
 
