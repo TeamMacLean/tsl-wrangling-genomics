@@ -37,6 +37,8 @@
 #   WRANGLE_USER    name of the user to create (default: student)
 #   WRANGLE_DEST    the dc_workshop directory (default: dc_workshop in that
 #                   user's home directory)
+#   WRANGLE_DATA    where to fetch the lesson data from (default: the data-v1
+#                   release of this repository)
 #   WRANGLE_PREFIX  where the tools are installed (default: /opt/wrangling)
 #   WRANGLE_RESET   1 to replace existing copies of the data
 set -euo pipefail
@@ -66,10 +68,14 @@ LOCK=wrangling-linux-64.lock
 # The commands the lesson types. Each gets a launcher in $BIN.
 TOOLS="fastqc trimmomatic bwa samtools bcftools vcfutils.pl"
 
-# The untrimmed reads, from the European Nucleotide Archive: md5 and file name.
-# Sizes and checksums are from the ENA file report (CONVERT_SPEC.md, section 6).
-# ENA serves these over http and ftp, not https; the checksums guard the download.
-ENA="http://ftp.sra.ebi.ac.uk/vol1/fastq/SRR258"
+# The lesson data. All of it is fetched from one place: a release in this
+# repository, which holds unchanged copies of files published elsewhere (the
+# release's notes and colab/README.md say where). Fetching the reads straight
+# from the European Nucleotide Archive proved slow and was sometimes refused.
+DATA_RELEASE="${WRANGLE_DATA:-https://github.com/$REPO/releases/download/data-v1}"
+
+# The untrimmed reads: md5 and file name. The checksums are the ones the
+# European Nucleotide Archive publishes for these files.
 READS="\
 21476c1587a76d4160b346fa3668561c  SRR2589044_1.fastq.gz
 631c06c60f81e7766eb548b57b37ed26  SRR2589044_2.fastq.gz
@@ -78,18 +84,16 @@ READS="\
 8e13edae2126bdaa6afe6a8e9871ec80  SRR2584866_1.fastq.gz
 b2eec14b37fa6963e90682a52f9e6174  SRR2584866_2.fastq.gz"
 
-# The Nextera adapter sequences Trimmomatic is told to remove. The lesson uses
-# the file from the directory the reads are in.
-ADAPTERS_URL="https://raw.githubusercontent.com/usadellab/Trimmomatic/v0.39/adapters/NexteraPE-PE.fa"
+# The Nextera adapter sequences Trimmomatic is told to remove, as shipped with
+# Trimmomatic 0.39. The lesson uses the file from the directory the reads are in.
 ADAPTERS_SHA256=d6f0af2922d0dedf7d73ed6670dcfeaab36a51871368560f3d6cf0907b1cc25d
 
-# The reference genome, E. coli REL606. The lesson unzips it, so it stays gzipped.
-GENOME_URL="https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/017/985/GCA_000017985.1_ASM1798v1/GCA_000017985.1_ASM1798v1_genomic.fna.gz"
+# The reference genome, E. coli REL606, from NCBI. The lesson unzips it, so it
+# stays gzipped.
 GENOME_SHA256=070a03fc2e2813853d5327608ee3ebcb4b0b2fe7faa239169921b3362b24adfa
 
 # Small, already-trimmed reads for the variant calling chapter: the
-# Carpentries' own copy. Unpacks to a directory called sub.
-SUB_URL="https://ndownloader.figshare.com/files/14418248"
+# Carpentries' own archive. Unpacks to a directory called sub.
 SUB_SHA256=0b5ac76b6dd9b6a930fdae90b4e8397fae01a368d1503a6f477b5e6971b89d3d
 
 WORK=$(mktemp -d)
@@ -111,9 +115,8 @@ md5() {
   fi
 }
 
-# fetch URL FILE: download, trying up to five times. The archive the reads
-# come from sometimes refuses a request (seen: "403 Forbidden") and accepts
-# the same one moments later, which curl's own --retry does not cover.
+# fetch URL FILE: download, trying up to five times, whatever the failure
+# (curl's own --retry gives up on some kinds).
 fetch() {
   local try
   for try in 1 2 3 4 5; do
@@ -322,14 +325,13 @@ install_data() {
         continue
       fi
       t0=$SECONDS
-      # The run's directory is named after its last digit: .../SRR258/004/SRR2589044/
-      fetch "$ENA/00$(echo "${name%%_*}" | tail -c 2)/${name%%_*}/$name" "$stage/$name"
+      fetch "$DATA_RELEASE/$name" "$stage/$name"
       check md5 "$sum" "$stage/$name"
       echo "        $name  $((SECONDS - t0)) seconds"
     done <<EOF
 $READS
 EOF
-    fetch "$ADAPTERS_URL" "$stage/NexteraPE-PE.fa"
+    fetch "$DATA_RELEASE/NexteraPE-PE.fa" "$stage/NexteraPE-PE.fa"
     check sha256 "$ADAPTERS_SHA256" "$stage/NexteraPE-PE.fa"
     finished untrimmed_fastq
   fi
@@ -337,7 +339,7 @@ EOF
   if wanted ref_genome; then
     stage="$DATA/.ref_genome.partial"
     echo "      ref_genome: the E. coli reference genome"
-    fetch "$GENOME_URL" "$stage/ecoli_rel606.fasta.gz"
+    fetch "$DATA_RELEASE/ecoli_rel606.fasta.gz" "$stage/ecoli_rel606.fasta.gz"
     check sha256 "$GENOME_SHA256" "$stage/ecoli_rel606.fasta.gz"
     finished ref_genome
   fi
@@ -345,7 +347,7 @@ EOF
   if wanted trimmed_fastq_small; then
     stage="$DATA/.trimmed_fastq_small.partial"
     echo "      trimmed_fastq_small: small trimmed reads for variant calling"
-    fetch "$SUB_URL" "$WORK/sub.tar.gz"
+    fetch "$DATA_RELEASE/sub.tar.gz" "$WORK/sub.tar.gz"
     check sha256 "$SUB_SHA256" "$WORK/sub.tar.gz"
     tar -xzf "$WORK/sub.tar.gz" -C "$WORK" --no-same-owner
     mv "$WORK"/sub/* "$stage/"

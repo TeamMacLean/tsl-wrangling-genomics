@@ -54,10 +54,9 @@ Done on 2026-12-04:
   checksums matching, in 235 seconds; a third left all three folders alone. **Not tested
   anywhere:** the program install, the user, the tool install and the launchers, which need
   root on Linux. The Colab trial is their first run.
-- Raised by the maintainer, not yet decided: host copies of the data ourselves so setup does
-  not depend on ENA. This session's suggestion is a GitHub release on this repo holding all
-  nine files, byte-for-byte, so the checksums in `setup.sh` stay as they are; not Google Drive,
-  which throttles popular files. It would also largely answer question 18.
+- Decision 30: the `data-v1` release was created and `setup.sh` now fetches everything from
+  it. Tested locally: a reset run fetched all nine files, checksums matching, in 56 seconds,
+  against 235 from the original sources.
 - A local `quarto render --output-dir _book` with R hidden from Quarto (`QUARTO_R` pointed at
   a path that does not exist) succeeded for all seven chapters.
 - Fixed on the maintainer's say-so: in `quality-control.qmd`, `@andrews2010fastqcto` was
@@ -207,6 +206,15 @@ Taken on 2026-12-04 in this repo's first session:
     `colab/wrangling_genomics.ipynb` follows the shell genomics layout with one setup cell
     naming `colab-conversion`. No CI check and no download cells until the trial has settled
     questions 5, 18 and 19.
+30. **The data is hosted in a GitHub release of this repo, and setup fetches all of it from
+    there.** Release `data-v1`, created 2026-12-04, holds unchanged copies of the six read
+    files, `ecoli_rel606.fasta.gz`, `sub.tar.gz` and `NexteraPE-PE.fa`; its notes give each
+    file's original source and checksum. Reasons: ENA was slow and refused a request during
+    testing, and one source that setup already depends on is better than four. The chapter
+    text can still say the data come from ENA. No fallback to the original sources: this
+    session's choice, as a second path would only ever run on a bad day; the maintainer has
+    not ruled on it. New data means a new release (`data-v2`), never changed files in an old
+    one.
 
 ## 3. Design principles
 
@@ -405,6 +413,9 @@ to get any file out.
 
 ### Public sources for the data
 
+Since decision 30 setup fetches copies of these from the `data-v1` release, not from the
+sources themselves. This section is the record of where the copies came from.
+
 Checked on 2026-12-03 by requesting the first kilobyte of each.
 
 | Data | Source | Notes |
@@ -481,6 +492,9 @@ are now decisions; the numbering is kept so old references still work.
     1.27 GB from ENA, and a full walkthrough would run FastQC and Trimmomatic on it. Options:
     do all of that on every `colab/` push; give setup a reduced mode for CI (a small sample of
     the data, the full tool install); or cache the downloads. Depends on question 5.
+    Easier since decision 30: a GitHub runner fetching 1.4 GB from a GitHub release should take
+    well under a minute, so fetching it all each time may be acceptable. What remains is how
+    much of the slow lesson commands the walkthrough runs.
 19. **What "do not overwrite existing work" means here** (raised 2026-12-04). Shell genomics
     skips the data step if `shell_data` exists. Here setup must add to an existing
     `~/dc_workshop` (section 6), and students `gunzip` files in place

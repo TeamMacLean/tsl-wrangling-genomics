@@ -35,16 +35,25 @@ To change a version, edit `environment.yml`, run `bash make-lock.sh` and commit 
 
 ## Where the data comes from
 
-| Folder in `dc_workshop/data` | Source |
-|---|---|
-| `untrimmed_fastq` | Six files of reads from the European Nucleotide Archive, 1.3 Gb, and `NexteraPE-PE.fa` from the Trimmomatic repository at tag `v0.39` |
-| `ref_genome` | The *E. coli* REL606 genome from NCBI, saved as `ecoli_rel606.fasta.gz` |
-| `trimmed_fastq_small` | The Carpentries' subsampled reads, from figshare |
+`setup.sh` fetches all of it from one place, the
+[`data-v1` release](https://github.com/TeamMacLean/tsl-wrangling-genomics/releases/tag/data-v1) of
+this repository. The release holds unchanged copies of files published elsewhere, so that setup
+does not depend on several outside services being up, and fast, at the start of a class.
 
-Every download is checked against a checksum written in `setup.sh`. A folder that already exists is
-left alone unless `WRANGLE_RESET=1` is set. Each download is tried up to five times, because
-the European Nucleotide Archive sometimes refuses a request and accepts it moments later. If setup
-still stops part-way, running it again keeps the files that had arrived.
+| Folder in `dc_workshop/data` | Files in the release | Original source |
+|---|---|---|
+| `untrimmed_fastq` | Six `SRR…fastq.gz` files of reads, 1.3 Gb | European Nucleotide Archive, runs SRR2589044, SRR2584863 and SRR2584866 |
+| `untrimmed_fastq` | `NexteraPE-PE.fa` | The Trimmomatic repository at tag `v0.39` |
+| `ref_genome` | `ecoli_rel606.fasta.gz` | The *E. coli* REL606 genome from NCBI, renamed |
+| `trimmed_fastq_small` | `sub.tar.gz` | The Carpentries' subsampled reads, from figshare |
+
+Every download is checked against a checksum written in `setup.sh`; for the reads these are the
+MD5 sums the European Nucleotide Archive publishes. Each download is tried up to five times, and
+if setup still stops part-way, running it again keeps the files that had arrived. A folder that
+already exists is left alone unless `WRANGLE_RESET=1` is set.
+
+To change the data, make a new release (`data-v2`) and change the address and checksums in
+`setup.sh`. Do not replace files in an existing release: older copies of the script expect them.
 
 ## Running locally
 
