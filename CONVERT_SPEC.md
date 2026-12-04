@@ -43,8 +43,8 @@ Done on 2026-12-04:
 
 **Next, in order:**
 
-1. Section 10, step 4: agree the design of the minimal setup script and notebook for the
-   timing trial with the maintainer, then build it when asked. The pattern for the tool install
+1. Section 10, step 4: build the minimal setup script and notebook for the timing trial
+   (decisions 28 and 29) **when the maintainer asks for it**; the design is agreed. The pattern for the tool install
    is `danmaclean/databases_colab` (`setup.sh`, `make-lock.sh`, the lock file); the pattern for
    everything else is shell genomics' `colab/setup.sh`. Both were read on 2026-12-04, as was
    shell genomics' `CONVERT_SPEC.md`.
@@ -144,6 +144,20 @@ Taken on 2026-12-04 in this repo's first session:
     for a PDF long gone. No `.qmd`, `_quarto.yml` or `README.md` refers to any of them (checked
     2026-12-04). The `.Rproj` file stays, as in shell genomics. The six unused images are not
     covered by this decision. Settles question 16 except for the images.
+28. **Tool versions: the nearest to the HPC set that bioconda has.** FastQC 0.11.8, Trimmomatic
+    0.39, bwa 0.7.8 (in place of 0.7.5, which bioconda lacks; the maintainer expects no
+    difference at this scale), samtools 1.9, bcftools 1.9. The maintainer said "bwa 0.7.8 is
+    fine"; that the other four stay at the HPC versions is this session's reading of it.
+    Settles question 6, provided the trial shows these old builds run on Colab. If they do
+    not, fall back to current versions.
+29. **Design of the minimal trial** (section 10, step 4), agreed: `colab/setup.sh` repeats the
+    shell genomics base steps, installs the tools with micromamba from a lock file as
+    `databases_colab` does, puts them on `student`'s path through `/etc/profile.d/`, fetches
+    the full-size reads from ENA with MD5 checks plus the reference genome, the subsampled
+    reads and `NexteraPE-PE.fa`, and prints how long each step took.
+    `colab/wrangling_genomics.ipynb` follows the shell genomics layout with one setup cell
+    naming `colab-conversion`. No CI check and no download cells until the trial has settled
+    questions 5, 18 and 19.
 
 ## 3. Design principles
 
@@ -365,6 +379,14 @@ total is 1,271,826,978 bytes. Each sits at
 | `SRR2584866_1.fastq.gz` | 323891149 | `8e13edae2126bdaa6afe6a8e9871ec80` |
 | `SRR2584866_2.fastq.gz` | 310299496 | `b2eec14b37fa6963e90682a52f9e6174` |
 
+The other files, fetched 2026-12-04:
+
+| File | Bytes | SHA-256 | Notes |
+|---|---|---|---|
+| `GCA_000017985.1_ASM1798v1_genomic.fna.gz`, from `https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/000/017/985/GCA_000017985.1_ASM1798v1/` | 1375449 | `070a03fc2e2813853d5327608ee3ebcb4b0b2fe7faa239169921b3362b24adfa` | First line is `>CP000819.1 Escherichia coli B str. REL606, complete genome`, as the lesson expects |
+| `sub.tar.gz`, figshare | 115114554 | `0b5ac76b6dd9b6a930fdae90b4e8397fae01a368d1503a6f477b5e6971b89d3d` | Unpacks to `sub/` holding six `*.trim.sub.fastq` files, 55–60 MB each, uncompressed; setup renames `sub` to `trimmed_fastq_small`. A `HEAD` request gets 403, a `GET` works |
+| `NexteraPE-PE.fa`, `usadellab/Trimmomatic` `main`, `adapters/` | 12 lines | `a35ca3326e0a999a7124b26e107fe64f751d521817efece751c49b9861f698f6` | Could instead be copied from the conda install of Trimmomatic |
+
 Not checked: whether these match the HPC copy in `/tsl/data/dc_workshop/` file for file, and
 what else that directory contains. The maintainer has HPC access; a listing with checksums
 would settle it.
@@ -386,7 +408,7 @@ are now decisions; the numbering is kept so old references still work.
    fetching 1.27 GB, FastQC and Trimmomatic take on a free Colab machine. Needs a trial
    (section 8). If subsampled, the data needs a public home (Zenodo, for example) and the
    example output changes.
-6. **Tool versions.** Match the HPC versions the lesson shows (bwa 0.7.5 and samtools 1.9 are
+6. Settled 2026-12-04, subject to the trial: decision 28. As first asked: **Tool versions.** Match the HPC versions the lesson shows (bwa 0.7.5 and samtools 1.9 are
    old, and may not be installable from bioconda alongside the others) or use current ones and
    update the example output.
     Checked 2026-12-04 against the bioconda package index, and by asking `mamba` to solve for
