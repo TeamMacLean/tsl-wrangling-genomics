@@ -1,0 +1,39 @@
+name: Publish book (gh-pages)
+
+# Build the book and push it to the gh-pages branch.
+# Plain Quarto markdown, so this only needs Quarto.
+#
+# GitHub Pages serves the gh-pages branch (repo Settings, Pages), so every
+# push to main changes the live site once this workflow has finished.
+# The gh-pages branch must already exist: quarto publish will not create it.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-gh-pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: '1.6.32'
+
+      - name: Render and publish to gh-pages
+        uses: quarto-dev/quarto-actions/publish@v2
+        with:
+          target: gh-pages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

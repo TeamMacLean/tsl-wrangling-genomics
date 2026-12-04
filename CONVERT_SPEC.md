@@ -1,6 +1,6 @@
 # Conversion spec: moving wrangling genomics off the HPC
 
-Status: branch created and spec reviewed on 2026-12-04; nothing built yet. Shell genomics, the course taught just before this one, was converted and
+Status: publishing workflows built on the branch on 2026-12-04, not yet pushed; no Colab work yet. Shell genomics, the course taught just before this one, was converted and
 went live on 2026-12-04; this spec carries over everything that conversion decided and learned.
 Written 2026-12-04 by the shell genomics session, for `TeamMacLean/tsl-wrangling-genomics`.
 
@@ -19,8 +19,9 @@ A session works only in its own repo. Read the shell genomics repo freely; do no
 
 Hand-over note, rewritten 2026-12-04 at the end of the first session's review.
 
-Nothing has been built. `main` is as delivered and GitHub Pages serves `docs/` from it. The
-branch `colab-conversion` exists locally (not pushed) and holds this spec and `CLAUDE.md`.
+`main` is as delivered and GitHub Pages serves `docs/` from it. The branch `colab-conversion`
+exists locally and has **not been pushed**. Section 10 is done as far as step 3, apart from the
+push and the render check.
 
 Done on 2026-12-04:
 
@@ -31,14 +32,23 @@ Done on 2026-12-04:
   the six unused images, and confirmed that section 10 is the order of work.
 - Corrections from the review went into section 6; two new questions, 18 and 19, into
   section 7.
+- Built on the branch: `_quarto.yml` lost the PDF format and the chatbot link (`output-dir:
+  docs` stays until switch-over); the files in decision 27 and the six unused images were
+  removed (the maintainer gave the go-ahead for the images too); `render.yml` and `publish.yml`
+  were copied unchanged from shell genomics.
+- A local `quarto render --output-dir _book` with R hidden from Quarto (`QUARTO_R` pointed at
+  a path that does not exist) succeeded for all seven chapters.
+- Noticed, not fixed: the render warns `citation andrews2010fastqcto not found`. In
+  `quality-control.qmd`, line 185, `@andrews2010fastqcto` is missing a space before "to", so
+  the FastQC citation does not appear. It is the same on the live site. For the maintainer to
+  decide.
 
 **Next, in order:**
 
-1. Section 10, step 3, **when the maintainer asks for it to be built**: in `_quarto.yml` drop
-   the PDF format and the chatbot link (decisions 20 and 25); remove the leftovers in decision
-   27; add the render and publish workflows; update the layout table in `CLAUDE.md`. Then ask
-   for a push so the render check can run, which also confirms decision 26.
-2. Then carry on down section 10. Section 10 is the authoritative order: the publishing
+1. Ask the maintainer for a push of `colab-conversion`, then confirm the render check passes
+   (`gh run list -R TeamMacLean/tsl-wrangling-genomics`). That also confirms decision 26.
+2. Then carry on down section 10 from step 4, the minimal setup script and notebook for the
+   timing trial. Read shell genomics' `CONVERT_SPEC.md` first. Section 10 is the authoritative order: the publishing
    workflows and a minimal trial script are built before questions 3–6, 18 and 19 are settled,
    because question 5 needs the trial.
 
@@ -300,7 +310,7 @@ marked "seen".
 | `transfer-results-to-local.png` | `quality-control.qmd` | The mapped Windows drive. Goes when the download step is rewritten |
 | `fastqc-help.png`, `fastqc-output.png`, `cat-fastqc-summary.png` | `quality-control.qmd` | Seen: MobaXterm windows showing the HPC prompt; `fastqc-help.png` also shows `source package`. Staying for now (decision 22) |
 | `unzip-fastqc-output-file.png` | `quality-control.qmd` | Not opened; probably the same kind |
-| `start-interactive-session.png`, `download-data.png`, `downloaded-data-in-windows.png`, `move-data-do-server.png`, `transfer-results-to-local-01.png`, `fastqc-results-dir.png` | No chapter | Unused. Candidates for removal (question 16) |
+| `start-interactive-session.png`, `download-data.png`, `downloaded-data-in-windows.png`, `move-data-do-server.png`, `transfer-results-to-local-01.png`, `fastqc-results-dir.png` | No chapter | Removed on the branch, 2026-12-04 |
 | `pipeline.png`, `fastqc-good.png`, `fastqc-bad.png`, `sam_bam.png`, `sam_bam3.png`, the four `igv-*.png` | `quality-control.qmd`, `variant-calling.qmd` | Not HPC-specific by name; not opened |
 
 ### Joining up with shell genomics
@@ -369,9 +379,8 @@ are now decisions; the numbering is kept so old references still work.
 13. Settled 2026-12-04: decision 24.
 14. Settled 2026-12-04: decision 25.
 15. Settled 2026-12-04: decision 26. The first CI render is the confirmation.
-16. Settled 2026-12-04 for the files: decision 27. **Still open: the six images no chapter
-    uses**, listed under "Images" in section 6. Remove them now, or at the review of leftovers
-    when the lesson text is edited (decision 22)?
+16. Settled 2026-12-04: decision 27, and the six images no chapter used were removed the same
+    day on the maintainer's go-ahead.
 17. **Switch-over timing.** When the converted course replaces the delivered one.
 18. **How the CI check gets the data** (raised 2026-12-04). Shell genomics keeps its 104 KB of
     data in the repo, so its check is quick and self-contained. Here setup fetches about
@@ -417,7 +426,8 @@ To be settled by trials on a free Colab machine, run by the maintainer. Move row
 1. Create the conversion branch, `colab-conversion`. Everything below happens there.
 2. Settle questions 13–16 with the maintainer. They need no trial. Done 2026-12-04.
 3. Publishing: adjust `_quarto.yml` as decided, add the render and publish workflows, push when
-   the maintainer says, and confirm the render check passes.
+   the maintainer says, and confirm the render check passes. Built 2026-12-04; push and check
+   still to do.
 4. Draft a minimal setup script and notebook that installs the tools and fetches the full-size
    data, so the maintainer can run the timing trial for questions 5 and 6. Record the results
    in section 8.

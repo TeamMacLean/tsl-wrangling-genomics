@@ -56,18 +56,18 @@ The sibling course, shell genomics, has already been converted the same way and 
 
 ## Repository layout
 
-As delivered, checked on 2026-12-04. The conversion will add `colab/` and `.github/workflows/`;
-update this table when it does.
+On the `colab-conversion` branch, as of 2026-12-04. The conversion will add `colab/`; update this
+table when it does. (`main` also still has `renv/`, `renv.lock`, `.Rprofile`, `cover.png`,
+`variant-calling.ipynb` and six unused images, all removed on the branch.)
 
 | Path | What it is |
 |---|---|
-| `_quarto.yml` | Book config: chapters, theme, link to the genomics chatbot. Declares HTML and PDF formats and `output-dir: docs` |
+| `_quarto.yml` | Book config: chapters and theme. HTML only. Still has `output-dir: docs`, which goes at switch-over |
 | `index.qmd`, `intro.qmd`, `quality-control.qmd`, `trimming.qmd`, `variant-calling.qmd`, `automation.qmd`, `references.qmd` | The chapters, in book order |
-| `variant-calling.ipynb` | A notebook version of the variant-calling chapter. Not listed in `_quarto.yml`, so not part of the book; its purpose is unknown, so ask before changing or removing it |
-| `images/` | Screenshots: FastQC output, the IGV walkthrough, and several of the HPC and the mapped Windows drive |
-| `docs/` | The rendered site, committed to git and served by GitHub Pages |
-| `renv/`, `renv.lock`, `.Rprofile` | R environment. Probably unused: no chapter executes code |
-| `cover.png`, `wrangling-genomics.Rproj` | A cover image whose use has not been checked, and the RStudio project file |
+| `.github/workflows/` | `render.yml` (render check on pull requests and non-main pushes) and `publish.yml` (render and publish to `gh-pages` on push to `main`). Copied from shell genomics |
+| `images/` | Screenshots: FastQC output, the IGV walkthrough, and some of the HPC terminal and the mapped Windows drive that chapters still use (see "Images" in section 6 of the spec) |
+| `docs/` | The rendered site, committed to git and served by GitHub Pages until switch-over |
+| `wrangling-genomics.Rproj` | The RStudio project file. Kept, as in shell genomics |
 
 There is no lesson data in the repo. On the HPC it is copied from `/tsl/data/dc_workshop/`; the
 public sources are listed in section 6 of `CONVERT_SPEC.md`.
@@ -77,23 +77,21 @@ public sources are listed in section 6 of `CONVERT_SPEC.md`.
 **On `main`, as delivered:** `quarto render` writes the site to `docs/`, which is committed and
 pushed by hand. There is no CI.
 
-**Target, to be built on the conversion branch** (see `CONVERT_SPEC.md`, decisions 7–9 and
-section 5):
+**On the conversion branch** (see `CONVERT_SPEC.md`, decisions 7–9 and section 5):
 
 - The same publishing convention as shell genomics, `danmaclean/database_skills` and
-  `danmaclean/intro_to_stats`: a workflow that renders on every pull request and non-main push
-  and fails on any error, and one that renders on push to `main` and publishes to `gh-pages`.
-  `docs/` leaves git.
-- A third workflow that checks the Colab setup script, as in shell genomics.
+  `danmaclean/intro_to_stats`. Built 2026-12-04: `render.yml` renders on every pull request and
+  non-main push and fails on any error; `publish.yml` renders on push to `main` and publishes to
+  `gh-pages`, so it does nothing until switch-over. `docs/` leaves git at switch-over.
+- Still to build: a third workflow that checks the Colab setup script, as in shell genomics.
 - At switch-over the order matters, because Pages serves `docs/` from `main` until the maintainer
   changes the Pages source in the repo settings. Follow the sequence in section 5 of the spec,
   which includes two steps that are easy to miss: push an empty `gh-pages` branch before the
   first merge to `main`, and remove `output-dir: docs` from `_quarto.yml` when `docs/` is deleted.
 
-**Not yet decided for this book** (open questions 14 and 15 in the spec): whether to drop the PDF
-format, and whether to render with Quarto alone. Shell genomics did both. No `.qmd` file here has
-an executable code chunk (checked 2026-12-04), so Quarto alone should be enough, but this has not
-been confirmed by a render without R. Ask the maintainer about both before writing the workflows.
+**HTML only, Quarto alone, no R** (decisions 25 and 26, 2026-12-04). No `.qmd` file has an
+executable code chunk. A local render succeeded with R hidden from Quarto; the CI render check is
+the real confirmation, because it runs on a machine with no R at all.
 
 Other facts:
 
