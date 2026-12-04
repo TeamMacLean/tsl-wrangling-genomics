@@ -521,6 +521,26 @@ To be settled by trials on a free Colab machine, run by the maintainer. Move row
 | Colab's image is Ubuntu 22.04 | Recalled. But the maintainer's screenshot of 2026-12-04 shows `nano` 7.2, which is what Ubuntu 24.04 ships (22.04 ships 6.2), so it may be 24.04 | Which container the CI check should use. Ask the maintainer to run `cat /etc/os-release` |
 | The public data matches the HPC copy | Unchecked | Example output |
 
+### Verified by the maintainer's Colab trial, 2026-12-04 (first part)
+
+Run from `colab-conversion` with `colab/wrangling_genomics.ipynb`, data from the `data-v1`
+release. The setup cell's own output has not been reported yet, so the setup timings are
+still unknown.
+
+- Setup works end to end: the terminal logs in as `student`, `which fastqc` gives
+  `/usr/local/bin/fastqc` (the launcher), and FastQC runs.
+- Colab's image is **Ubuntu 24.04.5 LTS**, not 22.04. The CI check should use `ubuntu:24.04`.
+- The machine has 2 processors, 12 GB of memory (11 available) and a 108 GB disk with 106 GB
+  free.
+- Colab has a Java of its own at `/usr/bin/java` and a Python at `/usr/local/bin/python`. The
+  launchers put the course tools' own Java and Python first, so these are not the ones used.
+- `time fastqc *.fastq*` on the six full-size files: **2 minutes 56 seconds** (the lesson
+  quotes about five minutes on the HPC).
+- Trimmomatic: the maintainer reports that the command "references files that don't exist
+  where requested". The exact message is not yet known. Checked since: the Trimmomatic
+  launcher script from the installed package does not change directory or rewrite file
+  names. Still to find out.
+
 ## 9. Out of scope
 
 - Any change to what the course teaches beyond what the platform forces.
